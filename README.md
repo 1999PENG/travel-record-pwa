@@ -20,9 +20,9 @@
 
 ## 部署（GitHub Pages）
 
-1. 把本目錄內容推到公開 repo `a0930030260/travel-record-pwa` 的 `main` 分支根目錄。
+1. 把本目錄內容推到公開 repo `1999PENG/travel-record-pwa` 的 `main` 分支根目錄。
 2. GitHub repo → Settings → Pages → Source 選 `Deploy from a branch`，Branch 選 `main` / `(root)`。
-3. 部署網址為 `https://a0930030260.github.io/travel-record-pwa/`，手機瀏覽器開啟後可「加入主畫面」安裝為 PWA。
+3. 部署網址為 `https://1999peng.github.io/travel-record-pwa/`，手機瀏覽器開啟後可「加入主畫面」安裝為 PWA。
 
 純靜態站、無建置步驟；`.nojekyll` 已附，避免 Jekyll 處理。
 
