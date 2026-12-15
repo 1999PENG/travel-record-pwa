@@ -222,7 +222,7 @@ function renderFootprint(){const vs=filteredVisits();const countries={};for(cons
  initGlobe();}
 
 /* ---------- 行程 ---------- */
-function tripCard(t){const c=coverOf(t);return `<button class="trip-card" data-trip="${t.id}"><div class="cover">${c?`<img src="${c.dataUrl}" style="${coverStyle(t)}" alt="">`:esc(countryDisplay(t.destinations?.[0]?.countryName||'')||t('tripFallback'))}</div><div class="body"><b>${esc(t.title)}</b><div class="muted">${t.startDate||t('dateTbd')}${t.endDate?' – '+t.endDate:''} · ${tripDays(t)} ${t('daysUnit')}</div><div class="muted">${(t.destinations||[]).map(d=>esc(countryDisplay(d.countryName))+(d.cityName?' · '+esc(d.cityName):'')).join(lang()==='en'?', ':'、')}</div></div></button>`;}
+function tripCard(tr){const c=coverOf(tr);return `<button class="trip-card" data-trip="${tr.id}"><div class="cover">${c?`<img src="${c.dataUrl}" style="${coverStyle(tr)}" alt="">`:esc(countryDisplay(tr.destinations?.[0]?.countryName||'')||t('tripFallback'))}</div><div class="body"><b>${esc(tr.title)}</b><div class="muted">${tr.startDate||t('dateTbd')}${tr.endDate?' – '+tr.endDate:''} · ${tripDays(tr)} ${t('daysUnit')}</div><div class="muted">${(tr.destinations||[]).map(d=>esc(countryDisplay(d.countryName))+(d.cityName?' · '+esc(d.cityName):'')).join(lang()==='en'?', ':'、')}</div></div></button>`;}
 function renderTrips(){const view=settings().tripView||'yearCards';let list=[...state.trips].sort((a,b)=>(b.startDate||'').localeCompare(a.startDate||''));
  if(searchQuery)list=list.filter(t=>JSON.stringify(t).toLowerCase().includes(searchQuery.toLowerCase()));
  let body='';
@@ -238,46 +238,46 @@ function renderTrips(){const view=settings().tripView||'yearCards';let list=[...
 function destFields(d={}){return `<div class="dest row" style="align-items:flex-end"><div style="flex:1"><label>${t('country')}</label><input class="d-country" list="country-list" value="${esc(d.countryName||'')}" placeholder="${t('egJapan')}"></div><div style="flex:1"><label>${t('city')}</label><input class="d-city" value="${esc(d.cityName||'')}" placeholder="${t('egOsaka')}"></div><div style="width:110px"><label>${t('latOpt')}</label><input class="d-lat" type="number" step="any" value="${d.lat??''}"></div><div style="width:110px"><label>${t('lngOpt')}</label><input class="d-lng" type="number" step="any" value="${d.lng??''}"></div></div>`;}
 function modal(html){$('#modal-root').innerHTML=`<div class="modal-back"><div class="modal">${html}</div></div>`;$('.modal-back').addEventListener('click',e=>{if(e.target.classList.contains('modal-back'))closeModal();});}
 function closeModal(){$('#modal-root').innerHTML='';}
-function tripForm(t){const isNew=!t;t=t||{title:'',startDate:'',endDate:'',summary:'',notes:'',status:'confirmed',destinations:[{}]};
+function tripForm(tr){const isNew=!tr;tr=tr||{title:'',startDate:'',endDate:'',summary:'',notes:'',status:'confirmed',destinations:[{}]};
  modal(`<h2>${isNew?t('addTrip').replace('＋ ','').replace('+ ',''):t('editTrip')}</h2>
- <label>${t('name')}</label><input id="f-title" value="${esc(t.title)}">
- <div class="row"><div style="flex:1"><label>${t('startDateOpt')}</label><input id="f-start" type="date" value="${t.startDate||''}"></div><div style="flex:1"><label>${t('endDateOpt')}</label><input id="f-end" type="date" value="${t.endDate||''}"></div></div>
- <label>${t('status')}</label><select id="f-status"><option value="confirmed" ${t.status!=='draft'?'selected':''}>${t('statusConfirmed')}</option><option value="draft" ${t.status==='draft'?'selected':''}>${t('statusDraft')}</option></select>
+ <label>${t('name')}</label><input id="f-title" value="${esc(tr.title)}">
+ <div class="row"><div style="flex:1"><label>${t('startDateOpt')}</label><input id="f-start" type="date" value="${tr.startDate||''}"></div><div style="flex:1"><label>${t('endDateOpt')}</label><input id="f-end" type="date" value="${tr.endDate||''}"></div></div>
+ <label>${t('status')}</label><select id="f-status"><option value="confirmed" ${tr.status!=='draft'?'selected':''}>${t('statusConfirmed')}</option><option value="draft" ${tr.status==='draft'?'selected':''}>${t('statusDraft')}</option></select>
  <h3>${t('destinations')}</h3><datalist id="country-list">${COUNTRIES.map(c=>`<option value="${c[0]}">`).join('')}</datalist>
- <div id="dests">${(t.destinations?.length?t.destinations:[{}]).map(destFields).join('')}</div>
+ <div id="dests">${(tr.destinations?.length?tr.destinations:[{}]).map(destFields).join('')}</div>
  <button class="chip" id="add-dest" type="button">${t('addCity')}</button>
- <label>${t('summary')}</label><input id="f-summary" value="${esc(t.summary||'')}">
- <label>${t('notesTransit')}</label><textarea id="f-notes" rows="3">${esc(t.notes||'')}</textarea>
+ <label>${t('summary')}</label><input id="f-summary" value="${esc(tr.summary||'')}">
+ <label>${t('notesTransit')}</label><textarea id="f-notes" rows="3">${esc(tr.notes||'')}</textarea>
  <div class="row"><button class="btn primary" id="f-save">${t('save')}</button><button class="btn" onclick="closeModal()">${t('cancel')}</button>${isNew?'':`<button class="btn" id="f-delete" style="color:var(--city)">${t('deleteTrip')}</button>`}</div>`);
  $('#add-dest').onclick=()=>$('#dests').insertAdjacentHTML('beforeend',destFields());
  $('#f-save').onclick=()=>{const title=$('#f-title').value.trim();if(!title)return toast(t('fillTripName'));
   const destinations=$$('#dests .dest').map(el=>{const countryName=el.querySelector('.d-country').value.trim();const info=countryInfo(countryName);let lat=parseFloat(el.querySelector('.d-lat').value),lng=parseFloat(el.querySelector('.d-lng').value);if(isNaN(lat)&&info)lat=info[3];if(isNaN(lng)&&info)lng=info[4];return{countryName,countryCode:info?info[2]:'',cityName:el.querySelector('.d-city').value.trim(),lat:isNaN(lat)?null:lat,lng:isNaN(lng)?null:lng};}).filter(d=>d.countryName);
-  Object.assign(t,{title,startDate:$('#f-start').value||null,endDate:$('#f-end').value||null,status:$('#f-status').value,summary:$('#f-summary').value,notes:$('#f-notes').value,destinations});
-  if(isNew){t.id=uid();t.coverMediaId=null;t.coverCrop={x:50,y:50,scale:1};t.itinerary=[];state.trips.push(t);currentTripId=t.id;}
+  Object.assign(tr,{title,startDate:$('#f-start').value||null,endDate:$('#f-end').value||null,status:$('#f-status').value,summary:$('#f-summary').value,notes:$('#f-notes').value,destinations});
+  if(isNew){tr.id=uid();tr.coverMediaId=null;tr.coverCrop={x:50,y:50,scale:1};tr.itinerary=[];state.trips.push(tr);currentTripId=tr.id;}
   saveState();closeModal();render();toast(t('savedTrip'));};
- const del=$('#f-delete');if(del)del.onclick=()=>{if(!confirm(t('confirmDeleteTrip')))return;state.trips=state.trips.filter(x=>x.id!==t.id);state.expenses=state.expenses.filter(e=>e.tripId!==t.id);state.media=state.media.filter(m=>m.tripId!==t.id);currentTripId=null;saveState();closeModal();render();};}
+ const del=$('#f-delete');if(del)del.onclick=()=>{if(!confirm(t('confirmDeleteTrip')))return;state.trips=state.trips.filter(x=>x.id!==tr.id);state.expenses=state.expenses.filter(e=>e.tripId!==tr.id);state.media=state.media.filter(m=>m.tripId!==tr.id);currentTripId=null;saveState();closeModal();render();};}
 
-function renderTripDetail(t){const c=coverOf(t);const ex=tripExpenses(t.id);const byCur={};for(const e of ex)byCur[e.currency]=(byCur[e.currency]||0)+e.amount;const twd=ex.reduce((s,e)=>s+(e.twdAmount||(e.fxRate?e.amount*e.fxRate:0)),0);
+function renderTripDetail(tr){const c=coverOf(tr);const ex=tripExpenses(tr.id);const byCur={};for(const e of ex)byCur[e.currency]=(byCur[e.currency]||0)+e.amount;const twd=ex.reduce((s,e)=>s+(e.twdAmount||(e.fxRate?e.amount*e.fxRate:0)),0);
  let tab='';
- if(detailTab==='itinerary'){tab=`<div class="row"><button class="btn" id="add-itin">${t('addItin')}</button></div>${(t.itinerary||[]).map((i,idx)=>`<div class="card"><b>${esc(i.date||'')}</b> ${esc(i.title)}<div class="muted">${esc(i.notes||'')}</div><button class="chip" data-del-itin="${idx}">${t('delete')}</button></div>`).join('')||`<p class="muted">${t('noItin')}</p>`}`;}
+ if(detailTab==='itinerary'){tab=`<div class="row"><button class="btn" id="add-itin">${t('addItin')}</button></div>${(tr.itinerary||[]).map((i,idx)=>`<div class="card"><b>${esc(i.date||'')}</b> ${esc(i.title)}<div class="muted">${esc(i.notes||'')}</div><button class="chip" data-del-itin="${idx}">${t('delete')}</button></div>`).join('')||`<p class="muted">${t('noItin')}</p>`}`;}
  else if(detailTab==='expenses'){tab=`<div class="row"><button class="btn primary" id="add-exp">${t('addExpense')}</button></div><table><tr><th>${t('thDate')}</th><th>${t('thItem')}</th><th>${t('thCategory')}</th><th>${t('thAmount')}</th><th></th></tr>${ex.sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(e=>`<tr><td>${e.date||''}</td><td>${esc(e.title)}<div class="muted">${esc(e.notes||'')}</div></td><td>${esc(catName(e.category))}</td><td>${fmtMoney(e.amount,e.currency)}${e.fxRate?`<div class="muted">${t('twdApprox',{n:num(e.amount*e.fxRate)})}</div>`:''}</td><td><button class="chip" data-del-exp="${e.id}">${t('delete')}</button></td></tr>`).join('')}</table>`;}
- else if(detailTab==='media'){tab=`<div class="row"><label class="btn primary">${t('uploadMedia')}<input type="file" id="media-up" accept="image/*" multiple hidden></label></div><div class="media-grid" style="margin-top:12px">${tripMedia(t.id).map(m=>`<figure><img src="${m.dataUrl}" alt=""><figcaption>${esc(kindName(m.kind))} · ${esc(m.caption||'')}</figcaption></figure>`).join('')||`<p class="muted">${t('noPhotos')}</p>`}</div>`;}
- else tab=`<div class="card"><h3>${t('summaryH')}</h3><p>${esc(t.summary||'')}</p><h3>${t('notesH')}</h3><p style="white-space:pre-wrap">${esc(t.notes||'')}</p></div>`;
+ else if(detailTab==='media'){tab=`<div class="row"><label class="btn primary">${t('uploadMedia')}<input type="file" id="media-up" accept="image/*" multiple hidden></label></div><div class="media-grid" style="margin-top:12px">${tripMedia(tr.id).map(m=>`<figure><img src="${m.dataUrl}" alt=""><figcaption>${esc(kindName(m.kind))} · ${esc(m.caption||'')}</figcaption></figure>`).join('')||`<p class="muted">${t('noPhotos')}</p>`}</div>`;}
+ else tab=`<div class="card"><h3>${t('summaryH')}</h3><p>${esc(tr.summary||'')}</p><h3>${t('notesH')}</h3><p style="white-space:pre-wrap">${esc(tr.notes||'')}</p></div>`;
  $('#app').innerHTML=`<button class="chip" id="back">${t('backTrips')}</button>
- <div class="detail-cover" style="margin-top:12px">${c?`<img src="${c.dataUrl}" style="${coverStyle(t)}" alt="">`:esc(countryDisplay(t.destinations?.[0]?.countryName||'')||t('tripFallback'))}<button class="btn edit-cover" id="edit-cover">${t('editCover')}</button></div>
- <div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(t.title)}</h2><button class="btn" id="edit-trip">${t('edit')}</button></div>
- <p class="muted">${t.startDate||t('dateTbd')}${t.endDate?' – '+t.endDate:''} · ${tripDays(t)} ${t('daysUnit')}<br>${(t.destinations||[]).map(d=>esc(countryDisplay(d.countryName))+(d.cityName?' · '+esc(d.cityName):'')).join(lang()==='en'?', ':'、')}</p>
+ <div class="detail-cover" style="margin-top:12px">${c?`<img src="${c.dataUrl}" style="${coverStyle(tr)}" alt="">`:esc(countryDisplay(tr.destinations?.[0]?.countryName||'')||t('tripFallback'))}<button class="btn edit-cover" id="edit-cover">${t('editCover')}</button></div>
+ <div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(tr.title)}</h2><button class="btn" id="edit-trip">${t('edit')}</button></div>
+ <p class="muted">${tr.startDate||t('dateTbd')}${tr.endDate?' – '+tr.endDate:''} · ${tripDays(tr)} ${t('daysUnit')}<br>${(tr.destinations||[]).map(d=>esc(countryDisplay(d.countryName))+(d.cityName?' · '+esc(d.cityName):'')).join(lang()==='en'?', ':'、')}</p>
  <div class="card">${t('totalExpense')}: ${Object.entries(byCur).map(([cur,v])=>fmtMoney(v,cur)).join(lang()==='en'?', ':'、')||t('noneYet')} (${ex.length} ${t('entriesUnit')}${twd?'; '+t('twdApprox',{n:num(twd)}):''})</div>
- <div class="tabs">${[['itinerary',t('tabItinerary')],['expenses',t('tabExpenses')],['media',t('tabMedia',{n:tripMedia(t.id).length})],['notes',t('tabNotes')]].map(x=>`<button class="chip ${detailTab===x[0]?'active':''}" data-tab="${x[0]}">${x[1]}</button>`).join('')}</div>${tab}`;
+ <div class="tabs">${[['itinerary',t('tabItinerary')],['expenses',t('tabExpenses')],['media',t('tabMedia',{n:tripMedia(tr.id).length})],['notes',t('tabNotes')]].map(x=>`<button class="chip ${detailTab===x[0]?'active':''}" data-tab="${x[0]}">${x[1]}</button>`).join('')}</div>${tab}`;
  $('#back').onclick=()=>{currentTripId=null;render();};
- $('#edit-trip').onclick=()=>tripForm(t);
- $('#edit-cover').onclick=()=>coverEditor(t);
+ $('#edit-trip').onclick=()=>tripForm(tr);
+ $('#edit-cover').onclick=()=>coverEditor(tr);
  $$('#app [data-tab]').forEach(b=>b.onclick=()=>{detailTab=b.dataset.tab;render();});
- const ai=$('#add-itin');if(ai)ai.onclick=()=>{modal(`<h2>${t('itinItem')}</h2><label>${t('date')}</label><input id="i-date" type="date"><label>${t('title')}</label><input id="i-title"><label>${t('notes')}</label><textarea id="i-notes" rows="2"></textarea><div class="row"><button class="btn primary" id="i-save">${t('save')}</button><button class="btn" onclick="closeModal()">${t('cancel')}</button></div>`);$('#i-save').onclick=()=>{t.itinerary=t.itinerary||[];t.itinerary.push({date:$('#i-date').value,title:$('#i-title').value,notes:$('#i-notes').value});saveState();closeModal();render();};};
- $$('#app [data-del-itin]').forEach(b=>b.onclick=()=>{t.itinerary.splice(+b.dataset.delItin,1);saveState();render();});
- const ae=$('#add-exp');if(ae)ae.onclick=()=>expenseForm(t.id);
+ const ai=$('#add-itin');if(ai)ai.onclick=()=>{modal(`<h2>${t('itinItem')}</h2><label>${t('date')}</label><input id="i-date" type="date"><label>${t('title')}</label><input id="i-title"><label>${t('notes')}</label><textarea id="i-notes" rows="2"></textarea><div class="row"><button class="btn primary" id="i-save">${t('save')}</button><button class="btn" onclick="closeModal()">${t('cancel')}</button></div>`);$('#i-save').onclick=()=>{tr.itinerary=tr.itinerary||[];tr.itinerary.push({date:$('#i-date').value,title:$('#i-title').value,notes:$('#i-notes').value});saveState();closeModal();render();};};
+ $$('#app [data-del-itin]').forEach(b=>b.onclick=()=>{tr.itinerary.splice(+b.dataset.delItin,1);saveState();render();});
+ const ae=$('#add-exp');if(ae)ae.onclick=()=>expenseForm(tr.id);
  $$('#app [data-del-exp]').forEach(b=>b.onclick=()=>{state.expenses=state.expenses.filter(e=>e.id!==b.dataset.delExp);saveState();render();});
- const mu=$('#media-up');if(mu)mu.onchange=async()=>{for(const f of mu.files){state.media.push({id:uid(),tripId:t.id,kind:'照片',caption:f.name,dataUrl:await fileToDataURL(f)});}saveState();render();toast(t('uploaded'));};}
+ const mu=$('#media-up');if(mu)mu.onchange=async()=>{for(const f of mu.files){state.media.push({id:uid(),tripId:tr.id,kind:'照片',caption:f.name,dataUrl:await fileToDataURL(f)});}saveState();render();toast(t('uploaded'));};}
 function expenseForm(tripId,preset={}){modal(`<h2>${t('addExpense').replace('＋ ','').replace('+ ','')}</h2><label>${t('item')}</label><input id="e-title" value="${esc(preset.title||'')}"><label>${t('date')}</label><input id="e-date" type="date" value="${preset.date||''}">
  <div class="row"><div style="flex:1"><label>${t('amount')}</label><input id="e-amount" type="number" step="any" value="${preset.amount??''}"></div><div style="width:120px"><label>${t('currency')}</label><input id="e-cur" value="${preset.currency||'JPY'}"></div></div>
  <label>${t('category')}</label><select id="e-cat">${CATEGORIES.map(c=>`<option value="${c}" ${preset.category===c?'selected':''}>${catName(c)}</option>`).join('')}</select>
