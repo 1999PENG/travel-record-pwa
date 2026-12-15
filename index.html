@@ -15,14 +15,14 @@
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 </head>
 <body>
-<header id="topbar"><div class="topbar-inner"><h1>旅遊紀錄</h1><div class="top-actions"><button id="btn-search" class="chip" type="button">搜尋</button></div></div></header>
+<header id="topbar"><div class="topbar-inner"><h1 id="app-title">旅遊紀錄</h1><div class="top-actions"><button id="btn-lang" class="chip" type="button" aria-label="Language / 語言">EN</button><button id="btn-search" class="chip" type="button">搜尋</button></div></div></header>
 <main id="app" aria-live="polite"></main>
 <nav id="tabbar" aria-label="主導覽">
-  <button data-page="footprint" type="button"><span>◎</span>足跡</button>
-  <button data-page="trips" type="button"><span>▣</span>行程</button>
-  <button data-page="pending" type="button"><span>▤</span>待整理<em id="pending-badge" hidden></em></button>
-  <button data-page="stats" type="button"><span>▥</span>統計</button>
-  <button data-page="theme" type="button"><span>◐</span>主題</button>
+  <button data-page="footprint" type="button"><span>◎</span><span class="nav-label">足跡</span></button>
+  <button data-page="trips" type="button"><span>▣</span><span class="nav-label">行程</span></button>
+  <button data-page="pending" type="button"><span>▤</span><span class="nav-label">待整理</span><em id="pending-badge" hidden></em></button>
+  <button data-page="stats" type="button"><span>▥</span><span class="nav-label">統計</span></button>
+  <button data-page="theme" type="button"><span>◐</span><span class="nav-label">主題</span></button>
 </nav>
 <div id="toast" role="status" hidden></div>
 <div id="modal-root"></div>

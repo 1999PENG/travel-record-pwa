@@ -12,7 +12,132 @@ minimal:{name:'極簡黑白',bg:'#f5f5f4',land:'#d6d3d1',ocean:'#e7e5e4',visited
 const COUNTRIES=[['日本','Japan','JP',35.68,139.69],['台灣','Taiwan','TW',25.03,121.56],['韓國','South Korea','KR',37.57,126.98],['中國','China','CN',39.9,116.4],['香港','Hong Kong','HK',22.32,114.17],['泰國','Thailand','TH',13.76,100.5],['越南','Vietnam','VN',21.03,105.85],['新加坡','Singapore','SG',1.35,103.82],['馬來西亞','Malaysia','MY',3.14,101.69],['印尼','Indonesia','ID',-6.2,106.85],['菲律賓','Philippines','PH',14.6,120.98],['澳洲','Australia','AU',-35.28,149.13],['紐西蘭','New Zealand','NZ',-41.29,174.78],['美國','United States of America','US',38.9,-77.04],['加拿大','Canada','CA',45.42,-75.7],['英國','United Kingdom','GB',51.51,-0.13],['法國','France','FR',48.86,2.35],['德國','Germany','DE',52.52,13.4],['義大利','Italy','IT',41.9,12.5],['西班牙','Spain','ES',40.42,-3.7],['葡萄牙','Portugal','PT',38.72,-9.14],['荷蘭','Netherlands','NL',52.37,4.9],['瑞士','Switzerland','CH',46.95,7.45],['奧地利','Austria','AT',48.21,16.37],['捷克','Czechia','CZ',50.08,14.44],['希臘','Greece','GR',37.98,23.73],['土耳其','Turkey','TR',39.93,32.86],['冰島','Iceland','IS',64.15,-21.94],['挪威','Norway','NO',59.91,10.75],['瑞典','Sweden','SE',59.33,18.07],['芬蘭','Finland','FI',60.17,24.94],['丹麥','Denmark','DK',55.68,12.57],['愛爾蘭','Ireland','IE',53.35,-6.26],['波蘭','Poland','PL',52.23,21.01],['匈牙利','Hungary','HU',47.5,19.04],['克羅埃西亞','Croatia','HR',45.81,15.98],['埃及','Egypt','EG',30.04,31.24],['摩洛哥','Morocco','MA',33.97,-6.85],['南非','South Africa','ZA',-25.75,28.19],['墨西哥','Mexico','MX',19.43,-99.13],['巴西','Brazil','BR',-15.79,-47.88],['阿根廷','Argentina','AR',-34.6,-58.38],['秘魯','Peru','PE',-12.05,-77.04],['智利','Chile','CL',-33.45,-70.67],['印度','India','IN',28.61,77.21],['尼泊爾','Nepal','NP',27.71,85.32],['斯里蘭卡','Sri Lanka','LK',6.93,79.86],['阿拉伯聯合大公國','United Arab Emirates','AE',24.45,54.38],['卡達','Qatar','QA',25.29,51.53]];
 const countryInfo=name=>COUNTRIES.find(c=>c[0]===name||c[1]===name||c[2]===name)||null;
 
-let state={trips:[],expenses:[],media:[],pending:[],settings:{theme:'minimal',globeSpeed:1,tripView:'yearCards'}};
+/* ---------- 語言（繁體中文／English；使用者資料不翻譯） ---------- */
+const STR={
+zh:{appTitle:'旅遊紀錄',search:'搜尋',navFootprint:'足跡',navTrips:'行程',navPending:'待整理',navStats:'統計',navTheme:'主題',
+countriesUnit:'個國家',citiesUnit:'座城市',tripsUnit:'趟行程',daysUnit:'天',allYears:'全部年份',
+zoomIn:'放大地球',zoomOut:'縮小地球',resetGlobe:'回到完整地球',
+regionAsia:'亞洲',regionEurope:'歐洲',regionNorthAmerica:'北美洲',regionSouthAmerica:'南美洲',regionAfrica:'非洲',regionOceania:'大洋洲',
+emptyTitle:'看足跡亮起來',emptySteps:'1. 拍下收據票根　2. 逐張確認　3. 看足跡亮起來',uploadFirst:'上傳第一張收據／票根',addFirstTrip:'新增第一趟行程',
+visitedCountries:'去過的國家',timesUnit:'次',noRecords:'尚無紀錄。',
+dateTbd:'日期未定',tripFallback:'旅',
+viewYearCards:'依年份卡片',viewTimeline:'時間軸列表',viewByCountry:'依國家分組',viewCoverWall:'封面牆',addTrip:'＋ 新增行程',noTrips:'尚無行程，新增第一趟吧。',
+country:'國家',city:'城市',latOpt:'緯度（選填）',lngOpt:'經度（選填）',egJapan:'例如：日本',egOsaka:'例如：大阪',
+editTrip:'編輯行程',name:'名稱',startDateOpt:'開始日期（可留空）',endDateOpt:'結束日期（可留空）',status:'狀態',statusConfirmed:'正式行程',statusDraft:'草稿',
+destinations:'目的地',addCity:'＋ 加一個城市',summary:'簡介',notesTransit:'備註（只轉機的國家寫這裡，不算去過）',
+save:'儲存',cancel:'取消',deleteTrip:'刪除行程',fillTripName:'請填行程名稱',savedTrip:'已儲存行程',
+confirmDeleteTrip:'刪除這趟行程？花費與照片會一併刪除。',
+addItin:'＋ 每日行程項目',delete:'刪除',noItin:'尚無每日行程。',addExpense:'＋ 新增花費',
+thDate:'日期',thItem:'項目',thCategory:'分類',thAmount:'金額',
+uploadMedia:'上傳照片／收據／票根',noPhotos:'尚無照片。',summaryH:'簡介',notesH:'備註',
+backTrips:'← 行程列表',editCover:'編輯封面',edit:'編輯',
+totalExpense:'總花費',noneYet:'尚無',entriesUnit:'筆',twdApprox:'台幣換算約 TWD {n}',
+tabItinerary:'行程',tabExpenses:'花費',tabMedia:'照片（{n}）',tabNotes:'備註',
+itinItem:'每日行程項目',date:'日期',title:'標題',notes:'備註',
+uploaded:'已上傳',
+expense:'花費',item:'項目',amount:'金額',currency:'幣別',category:'分類',
+twdActualOpt:'實際台幣金額（選填，優先）',fxOpt:'固定匯率（選填）',manual:'手動',fxFrankfurter:'Frankfurter 每日參考匯率',addedExpense:'已新增花費',
+uploadNewPhoto:'上傳新照片',removeCover:'移除封面（回到預設）',currentCover:'目前封面',noTripPhotos:'這趟行程還沒有照片，先上傳一張。',removedCover:'已移除封面',
+coverCrop:'封面裁切',cropHint:'拖曳移動焦點，雙指捏合縮放（桌面滾輪）。',coverWall43:'封面牆 4:3',tripCard21:'行程卡片 2:1',
+saveCover:'儲存封面',resetCenter:'重置置中',updatedCover:'已更新封面照片',
+grpDateUnclear:'日期不清楚',grpCityTbc:'城市待確認',grpAmountMissing:'金額缺漏',grpComplete:'資料完整',
+pendingTitle:'待整理',pendingHint:'每張都要逐張確認，才歸入行程與統計。已完成進度：{done}／{total} 待確認。',
+upload:'上傳',manualInput:'手動輸入',pendingUploadHint:'照片會讀 EXIF 拍攝日期與 GPS 建議歸入行程；收據／票根上傳後逐張填確認欄位。',
+dateTbc:'日期待確認',suggestInto:'建議歸入「{s}」',tbcManual:'待確認：請手動選擇行程與城市',confirmEach:'逐張確認',pendingEmpty:'待整理是空的。',
+addedPending:'已加入待整理',kmAway:'（距 {n} 公里）',
+confirmTitle:'逐張確認',amountOpt:'金額（不清楚可留空）',intoTrip:'歸入行程',pleaseSelect:'（請選擇）',createNewTrip:'建立新行程',
+confirmInto:'確認歸入',later:'稍後再說',selectTripFirst:'請先選擇歸入行程',confirmedInto:'已確認歸入',
+stats:'統計',expenseAnalysis:'花費分析',yearReview:'年度回顧',
+byCurrency:'原幣別總額',noExpenses:'尚無花費。',twdTotal:'台幣換算約 TWD {n}',fxMissing:'（{n} 筆匯率待確認未計）',
+byCategory:'分類（台幣換算）',yearLine:'{trips} 趟行程 · {days} 天 · {countries} 個國家 · {cities} 座城市',noYearRecords:'尚無年度紀錄。',
+exportH:'匯出',csvTrips:'CSV 行程清單',csvExpenses:'CSV 花費明細',csvPlaces:'CSV 國家城市統計',
+csvTripsFile:'行程清單.csv',csvExpensesFile:'花費明細.csv',csvPlacesFile:'國家城市統計.csv',
+csvTripName:'名稱',csvStart:'開始',csvEnd:'結束',csvDays:'天數',csvPlacesCol:'國家城市',csvTrip:'行程',csvFx:'匯率',csvTwd:'台幣換算',csvVisits:'造訪次數',
+theme:'主題',inUse:' · 使用中',globeSpeed:'地球轉動速度',speedHint:'目前速度為 1.0 倍（最慢），可調到 10.0 倍。',speedUnit:'倍',
+language:'語言',langZh:'繁體中文',langEn:'English',
+backupRestore:'備份與還原',backupHint:'ZIP 完整包：data.json＋media/ 原圖＋manifest.json，可與 Muse 版互相搬移。資料只存在這台裝置，建議定期備份。',
+exportBackup:'匯出 ZIP 備份',restoreBackup:'還原 ZIP 備份',
+backupNotLoaded:'備份元件尚未載入，請連網後再試',backupFile:'旅遊紀錄備份.zip',exportedBackup:'已匯出備份',
+noDataJson:'找不到 data.json',restorePreview:'還原預覽：{trips} 趟行程、{expenses} 筆花費、{media} 張媒體，格式版本 {ver}。\n還原會取代目前資料，確定嗎？',
+restoredBackup:'已還原備份',restoreFailed:'還原失敗：{msg}',
+searchPlaceholder:'搜行程、國家、城市、備註',searchTrips:'搜尋行程',clear:'清除',
+themeSwitched:'已切換為「{name}」主題。',
+catTransport:'交通',catStay:'住宿',catFood:'餐飲',catTickets:'門票活動',catShopping:'購物',catOther:'其他',
+kindPhoto:'照片',kindReceipt:'收據',kindTicket:'票根',
+themeLight:'清爽淺色',themeDarkmap:'深色地圖',themePassport:'護照票根風',themeMinimal:'極簡黑白'},
+en:{appTitle:'Travel Record',search:'Search',navFootprint:'Footprint',navTrips:'Trips',navPending:'Inbox',navStats:'Stats',navTheme:'Theme',
+countriesUnit:'countries',citiesUnit:'cities',tripsUnit:'trips',daysUnit:'days',allYears:'All years',
+zoomIn:'Zoom in',zoomOut:'Zoom out',resetGlobe:'Reset globe',
+regionAsia:'Asia',regionEurope:'Europe',regionNorthAmerica:'North America',regionSouthAmerica:'South America',regionAfrica:'Africa',regionOceania:'Oceania',
+emptyTitle:'Light up your footprint',emptySteps:'1. Snap receipts & tickets　2. Confirm one by one　3. Watch it light up',uploadFirst:'Upload first receipt / ticket',addFirstTrip:'Add first trip',
+visitedCountries:'Countries visited',timesUnit:'visits',noRecords:'No records yet.',
+dateTbd:'Date TBD',tripFallback:'Trip',
+viewYearCards:'Year cards',viewTimeline:'Timeline',viewByCountry:'By country',viewCoverWall:'Cover wall',addTrip:'+ Add trip',noTrips:'No trips yet. Add your first one.',
+country:'Country',city:'City',latOpt:'Latitude (optional)',lngOpt:'Longitude (optional)',egJapan:'e.g. Japan',egOsaka:'e.g. Osaka',
+editTrip:'Edit trip',name:'Name',startDateOpt:'Start date (optional)',endDateOpt:'End date (optional)',status:'Status',statusConfirmed:'Confirmed trip',statusDraft:'Draft',
+destinations:'Destinations',addCity:'+ Add a city',summary:'Summary',notesTransit:'Notes (transit-only countries go here; they do not count as visited)',
+save:'Save',cancel:'Cancel',deleteTrip:'Delete trip',fillTripName:'Please enter a trip name',savedTrip:'Trip saved',
+confirmDeleteTrip:'Delete this trip? Its expenses and photos will be deleted too.',
+addItin:'+ Daily itinerary item',delete:'Delete',noItin:'No daily itinerary yet.',addExpense:'+ Add expense',
+thDate:'Date',thItem:'Item',thCategory:'Category',thAmount:'Amount',
+uploadMedia:'Upload photos / receipts / tickets',noPhotos:'No photos yet.',summaryH:'Summary',notesH:'Notes',
+backTrips:'← Trip list',editCover:'Edit cover',edit:'Edit',
+totalExpense:'Total spent',noneYet:'None yet',entriesUnit:'entries',twdApprox:'≈ TWD {n}',
+tabItinerary:'Itinerary',tabExpenses:'Expenses',tabMedia:'Photos ({n})',tabNotes:'Notes',
+itinItem:'Daily itinerary item',date:'Date',title:'Title',notes:'Notes',
+uploaded:'Uploaded',
+expense:'Expense',item:'Item',amount:'Amount',currency:'Currency',category:'Category',
+twdActualOpt:'Actual TWD amount (optional, takes priority)',fxOpt:'Fixed exchange rate (optional)',manual:'Manual',fxFrankfurter:'Frankfurter daily reference rate',addedExpense:'Expense added',
+uploadNewPhoto:'Upload new photo',removeCover:'Remove cover (back to default)',currentCover:'Current cover',noTripPhotos:'No photos for this trip yet. Upload one first.',removedCover:'Cover removed',
+coverCrop:'Cover crop',cropHint:'Drag to move the focal point; pinch to zoom (scroll wheel on desktop).',coverWall43:'Cover wall 4:3',tripCard21:'Trip card 2:1',
+saveCover:'Save cover',resetCenter:'Reset to center',updatedCover:'Cover photo updated',
+grpDateUnclear:'Date unclear',grpCityTbc:'City to confirm',grpAmountMissing:'Amount missing',grpComplete:'Complete',
+pendingTitle:'Inbox',pendingHint:'Confirm each item one by one before it joins a trip and the stats. Progress: {done} / {total} to confirm.',
+upload:'Upload',manualInput:'Manual entry',pendingUploadHint:'Photos use EXIF date and GPS to suggest a trip; receipts / tickets are filled in during confirmation.',
+dateTbc:'Date to confirm',suggestInto:'Suggested: "{s}"',tbcManual:'To confirm: pick a trip and city manually',confirmEach:'Confirm',pendingEmpty:'Inbox is empty.',
+addedPending:'Added to inbox',kmAway:' ({n} km away)',
+confirmTitle:'Confirm item',amountOpt:'Amount (leave blank if unclear)',intoTrip:'Add to trip',pleaseSelect:'(Please select)',createNewTrip:'Create new trip',
+confirmInto:'Confirm',later:'Later',selectTripFirst:'Please select a trip first',confirmedInto:'Confirmed and added',
+stats:'Stats',expenseAnalysis:'Spending',yearReview:'Year in review',
+byCurrency:'Totals by currency',noExpenses:'No expenses yet.',twdTotal:'≈ TWD {n} total',fxMissing:' ({n} entries excluded: rate to confirm)',
+byCategory:'By category (TWD)',yearLine:'{trips} trips · {days} days · {countries} countries · {cities} cities',noYearRecords:'No yearly records yet.',
+exportH:'Export',csvTrips:'CSV trip list',csvExpenses:'CSV expenses',csvPlaces:'CSV countries & cities',
+csvTripsFile:'trips.csv',csvExpensesFile:'expenses.csv',csvPlacesFile:'countries-cities.csv',
+csvTripName:'Name',csvStart:'Start',csvEnd:'End',csvDays:'Days',csvPlacesCol:'Countries & cities',csvTrip:'Trip',csvFx:'Exchange rate',csvTwd:'TWD equivalent',csvVisits:'Visits',
+theme:'Theme',inUse:' · In use',globeSpeed:'Globe rotation speed',speedHint:'Current speed is 1.0x (slowest), adjustable up to 10.0x.',speedUnit:'x',
+language:'Language',langZh:'繁體中文',langEn:'English',
+backupRestore:'Backup & restore',backupHint:'Full ZIP: data.json + media/ originals + manifest.json; can move data to and from the Muse version. Data lives only on this device, so back up regularly.',
+exportBackup:'Export ZIP backup',restoreBackup:'Restore ZIP backup',
+backupNotLoaded:'Backup library not loaded yet. Please reconnect and retry.',backupFile:'travel-record-backup.zip',exportedBackup:'Backup exported',
+noDataJson:'data.json not found',restorePreview:'Restore preview: {trips} trips, {expenses} expenses, {media} media items, format version {ver}.\nRestoring replaces current data. Continue?',
+restoredBackup:'Backup restored',restoreFailed:'Restore failed: {msg}',
+searchPlaceholder:'Search trips, countries, cities, notes',searchTrips:'Search trips',clear:'Clear',
+themeSwitched:'Switched to the "{name}" theme.',
+catTransport:'Transport',catStay:'Stay',catFood:'Food',catTickets:'Tickets & activities',catShopping:'Shopping',catOther:'Other',
+kindPhoto:'Photo',kindReceipt:'Receipt',kindTicket:'Ticket',
+themeLight:'Fresh light',themeDarkmap:'Dark map',themePassport:'Passport & tickets',themeMinimal:'Minimal B&W'}};
+const CAT_KEYS={'交通':'catTransport','住宿':'catStay','餐飲':'catFood','門票活動':'catTickets','購物':'catShopping','其他':'catOther'};
+const KIND_KEYS={'照片':'kindPhoto','收據':'kindReceipt','票根':'kindTicket'};
+const THEME_KEYS={light:'themeLight',darkmap:'themeDarkmap',passport:'themePassport',minimal:'themeMinimal'};
+const lang=()=>settings().lang==='en'?'en':'zh';
+const t=(k,vars)=>{let str=(STR[lang()]&&STR[lang()][k])||STR.zh[k]||k;if(vars)for(const key in vars)str=str.split('{'+key+'}').join(vars[key]);return str;};
+const locale=()=>lang()==='en'?'en-US':'zh-Hant';
+const num=n=>Math.round(n).toLocaleString(locale());
+const catName=c=>CAT_KEYS[c]?t(CAT_KEYS[c]):c;
+const kindName=k=>KIND_KEYS[k]?t(KIND_KEYS[k]):k;
+const themeName=k=>t(THEME_KEYS[k]||'themeMinimal');
+const countryDisplay=name=>{if(lang()!=='en')return name;const info=countryInfo(name);return info?info[1]:name;};
+function applyStaticLang(){document.documentElement.lang=lang()==='en'?'en':'zh-Hant';document.title=t('appTitle');
+ const h=$('#app-title');if(h)h.textContent=t('appTitle');
+ const sb=$('#btn-search');if(sb)sb.textContent=t('search');
+ const lb=$('#btn-lang');if(lb)lb.textContent=lang()==='en'?'繁中':'EN';
+ const nav={footprint:'navFootprint',trips:'navTrips',pending:'navPending',stats:'navStats',theme:'navTheme'};
+ $$('#tabbar button').forEach(b=>{const label=b.querySelector('.nav-label');if(label)label.textContent=t(nav[b.dataset.page]);});
+ const tb=$('#tabbar');if(tb)tb.setAttribute('aria-label',lang()==='en'?'Main navigation':'主導覽');}
+function setLang(l){settings().lang=l==='en'?'en':'zh';saveState();applyStaticLang();render();}
+
+
+let state={trips:[],expenses:[],media:[],pending:[],settings:{theme:'minimal',globeSpeed:1,tripView:'yearCards',lang:'zh'}};
 let page='footprint', currentTripId=null, detailTab='itinerary', statsTab='expense', yearFilter='all', searchQuery='';
 
 /* ---------- IndexedDB ---------- */
@@ -21,7 +146,7 @@ async function loadState(){try{const db=await idb();const v=await new Promise((r
 async function saveState(){try{const db=await idb();await new Promise((res,rej)=>{const tx=db.transaction('kv','readwrite');tx.objectStore('kv').put(JSON.parse(JSON.stringify(state)),'state');tx.oncomplete=res;tx.onerror=()=>rej(tx.error);});}catch(e){console.warn(e);}}
 const settings=()=>state.settings;
 function toast(msg,ms=2500){const t=$('#toast');t.textContent=msg;t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,ms);}
-function applyTheme(name,announce){settings().theme=name;document.body.dataset.theme=name;document.querySelector('meta[name=theme-color]').content=THEMES[name].bg;if(announce)toast('已切換為「'+THEMES[name].name+'」主題。',800);saveState();if(page==='footprint')initGlobe();}
+function applyTheme(name,announce){settings().theme=name;document.body.dataset.theme=name;document.querySelector('meta[name=theme-color]').content=THEMES[name].bg;if(announce)toast(t('themeSwitched',{name:themeName(name)}),800);saveState();if(page==='footprint')initGlobe();}
 
 /* ---------- 衍生資料 ---------- */
 const tripById=id=>state.trips.find(t=>t.id===id);
@@ -31,7 +156,7 @@ function visits(){const out=[];for(const t of state.trips)for(const d of (t.dest
 function tripDays(t){if(!t.startDate||!t.endDate)return 0;return Math.max(0,Math.round((new Date(t.endDate)-new Date(t.startDate))/864e5)+1);}
 function years(){const s=new Set();for(const t of state.trips)if(t.startDate)s.add(t.startDate.slice(0,4));return [...s].sort().reverse();}
 function filteredVisits(){return visits().filter(v=>yearFilter==='all'||(v.startDate||'').startsWith(yearFilter));}
-function fmtMoney(amount,currency){return currency+' '+Number(amount||0).toLocaleString('zh-Hant',{maximumFractionDigits:2});}
+function fmtMoney(amount,currency){return currency+' '+Number(amount||0).toLocaleString(locale(),{maximumFractionDigits:2});}
 function coverOf(t){const m=state.media.find(x=>x.id===t.coverMediaId)||tripMedia(t.id).find(x=>x.kind==='照片');return m||null;}
 function coverStyle(t){const c=t.coverCrop||{x:50,y:50,scale:1};return `object-position:${c.x}% ${c.y}%;transform:scale(${c.scale});transform-origin:${c.x}% ${c.y}%`;}
 function download(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);}
@@ -83,13 +208,13 @@ async function initGlobe(){const wrap=$('#globe-wrap');if(!wrap||typeof THREE===
 function renderFootprint(){const vs=filteredVisits();const countries={};for(const v of vs){(countries[v.countryName]=countries[v.countryName]||{count:0,cities:new Set()});countries[v.countryName].count++;if(v.cityName)countries[v.countryName].cities.add(v.cityName);}
  const cityCount=new Set(vs.map(v=>v.countryName+'/'+v.cityName)).size;const totalDays=state.trips.reduce((s,t)=>s+tripDays(t),0);
  $('#app').innerHTML=`
- <div class="big-stats"><span><b>${Object.keys(countries).length}</b> 個國家</span><span><b>${cityCount}</b> 座城市</span><span><b>${state.trips.length}</b> 趟行程</span><span><b>${totalDays}</b> 天</span></div>
- <div class="row" style="margin-bottom:10px"><button class="chip ${yearFilter==='all'?'active':''}" data-year="all">全部年份</button>${years().map(y=>`<button class="chip ${yearFilter===y?'active':''}" data-year="${y}">${y}</button>`).join('')}</div>
- <div id="globe-wrap"><div class="globe-tools"><button id="g-in" aria-label="放大地球"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M11 8v6M8 11h6"/></svg></button><button id="g-out" aria-label="縮小地球"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M8 11h6"/></svg></button><button id="g-reset" aria-label="回到完整地球"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button></div></div>
- <div class="row" style="justify-content:center;margin:8px 0 16px">${[['亞洲',30,100],['歐洲',50,15],['北美洲',45,-100],['南美洲',-15,-60],['非洲',5,20],['大洋洲',-25,140]].map(r=>`<button class="chip" data-region="${r[1]},${r[2]}">${r[0]}</button>`).join('')}</div>
- ${state.trips.length===0?`<div class="card empty"><h3>看足跡亮起來</h3><p>1. 拍下收據票根　2. 逐張確認　3. 看足跡亮起來</p><div class="row" style="justify-content:center"><button class="btn primary" onclick="go('pending')">上傳第一張收據／票根</button><button class="btn" onclick="go('trips')">新增第一趟行程</button></div></div>`:''}
- <h3>去過的國家</h3>
- ${Object.entries(countries).map(([name,c])=>`<button class="country-row" data-country="${esc(name)}"><span>${esc(name)}<span class="muted">　${[...c.cities].map(esc).join('、')}</span></span><span class="muted">${c.count} 次</span></button>`).join('')||'<p class="muted">尚無紀錄。</p>'}`;
+ <div class="big-stats"><span><b>${Object.keys(countries).length}</b> ${t('countriesUnit')}</span><span><b>${cityCount}</b> ${t('citiesUnit')}</span><span><b>${state.trips.length}</b> ${t('tripsUnit')}</span><span><b>${totalDays}</b> ${t('daysUnit')}</span></div>
+ <div class="row" style="margin-bottom:10px"><button class="chip ${yearFilter==='all'?'active':''}" data-year="all">${t('allYears')}</button>${years().map(y=>`<button class="chip ${yearFilter===y?'active':''}" data-year="${y}">${y}</button>`).join('')}</div>
+ <div id="globe-wrap"><div class="globe-tools"><button id="g-in" aria-label="${t('zoomIn')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M11 8v6M8 11h6"/></svg></button><button id="g-out" aria-label="${t('zoomOut')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M8 11h6"/></svg></button><button id="g-reset" aria-label="${t('resetGlobe')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button></div></div>
+ <div class="row" style="justify-content:center;margin:8px 0 16px">${[['regionAsia',30,100],['regionEurope',50,15],['regionNorthAmerica',45,-100],['regionSouthAmerica',-15,-60],['regionAfrica',5,20],['regionOceania',-25,140]].map(r=>`<button class="chip" data-region="${r[1]},${r[2]}">${t(r[0])}</button>`).join('')}</div>
+ ${state.trips.length===0?`<div class="card empty"><h3>${t('emptyTitle')}</h3><p>${t('emptySteps')}</p><div class="row" style="justify-content:center"><button class="btn primary" onclick="go('pending')">${t('uploadFirst')}</button><button class="btn" onclick="go('trips')">${t('addFirstTrip')}</button></div></div>`:''}
+ <h3>${t('visitedCountries')}</h3>
+ ${Object.entries(countries).map(([name,c])=>`<button class="country-row" data-country="${esc(name)}"><span>${esc(countryDisplay(name))}<span class="muted">　${[...c.cities].map(esc).join(lang()==='en'?', ':'、')}</span></span><span class="muted">${c.count} ${t('timesUnit')}</span></button>`).join('')||`<p class="muted">${t('noRecords')}</p>`}`;
  $$('#app [data-year]').forEach(b=>b.onclick=()=>{yearFilter=b.dataset.year;render();});
  $$('#app [data-region]').forEach(b=>b.onclick=()=>{const[la,ln]=b.dataset.region.split(',').map(Number);globe&&globe.focus(la,ln,2.7);});
  $$('#app [data-country]').forEach(b=>b.onclick=()=>{const v=vs.find(x=>x.countryName===b.dataset.country);if(v&&v.lat!=null&&globe)globe.focus(v.lat,v.lng,2.0);});
@@ -97,83 +222,83 @@ function renderFootprint(){const vs=filteredVisits();const countries={};for(cons
  initGlobe();}
 
 /* ---------- 行程 ---------- */
-function tripCard(t){const c=coverOf(t);return `<button class="trip-card" data-trip="${t.id}"><div class="cover">${c?`<img src="${c.dataUrl}" style="${coverStyle(t)}" alt="">`:esc((t.destinations?.[0]?.countryName)||'旅')}</div><div class="body"><b>${esc(t.title)}</b><div class="muted">${t.startDate||'日期未定'}${t.endDate?' – '+t.endDate:''} · ${tripDays(t)} 天</div><div class="muted">${(t.destinations||[]).map(d=>esc(d.countryName)+(d.cityName?' · '+esc(d.cityName):'')).join('、')}</div></div></button>`;}
+function tripCard(t){const c=coverOf(t);return `<button class="trip-card" data-trip="${t.id}"><div class="cover">${c?`<img src="${c.dataUrl}" style="${coverStyle(t)}" alt="">`:esc(countryDisplay(t.destinations?.[0]?.countryName||'')||t('tripFallback'))}</div><div class="body"><b>${esc(t.title)}</b><div class="muted">${t.startDate||t('dateTbd')}${t.endDate?' – '+t.endDate:''} · ${tripDays(t)} ${t('daysUnit')}</div><div class="muted">${(t.destinations||[]).map(d=>esc(countryDisplay(d.countryName))+(d.cityName?' · '+esc(d.cityName):'')).join(lang()==='en'?', ':'、')}</div></div></button>`;}
 function renderTrips(){const view=settings().tripView||'yearCards';let list=[...state.trips].sort((a,b)=>(b.startDate||'').localeCompare(a.startDate||''));
  if(searchQuery)list=list.filter(t=>JSON.stringify(t).toLowerCase().includes(searchQuery.toLowerCase()));
  let body='';
- if(view==='timeline')body=list.map(t=>`<button class="country-row" data-trip="${t.id}"><span>${esc(t.title)}<span class="muted">　${t.startDate||'日期未定'}</span></span><span class="muted">${(t.destinations||[]).map(d=>esc(d.cityName||d.countryName)).join('、')}</span></button>`).join('');
- else if(view==='byCountry'){const g={};for(const t of list)for(const d of t.destinations||[])(g[d.countryName]=g[d.countryName]||[]).push(t);body=Object.entries(g).map(([c,ts])=>`<h3>${esc(c)}</h3><div class="grid">${[...new Set(ts)].map(tripCard).join('')}</div>`).join('');}
- else if(view==='yearCards'){const g={};for(const t of list)(g[(t.startDate||'未定').slice(0,4)]=g[(t.startDate||'未定').slice(0,4)]||[]).push(t);body=Object.entries(g).sort().reverse().map(([y,ts])=>`<h3>${y}</h3><div class="grid">${ts.map(tripCard).join('')}</div>`).join('');}
+ if(view==='timeline')body=list.map(t=>`<button class="country-row" data-trip="${t.id}"><span>${esc(t.title)}<span class="muted">　${t.startDate||t('dateTbd')}</span></span><span class="muted">${(t.destinations||[]).map(d=>esc(d.cityName||countryDisplay(d.countryName))).join(lang()==='en'?', ':'、')}</span></button>`).join('');
+ else if(view==='byCountry'){const g={};for(const t of list)for(const d of t.destinations||[])(g[d.countryName]=g[d.countryName]||[]).push(t);body=Object.entries(g).map(([c,ts])=>`<h3>${esc(countryDisplay(c))}</h3><div class="grid">${[...new Set(ts)].map(tripCard).join('')}</div>`).join('');}
+ else if(view==='yearCards'){const g={};for(const t of list)(g[(t.startDate||t('dateTbd')).slice(0,4)]=g[(t.startDate||t('dateTbd')).slice(0,4)]||[]).push(t);body=Object.entries(g).sort().reverse().map(([y,ts])=>`<h3>${y}</h3><div class="grid">${ts.map(tripCard).join('')}</div>`).join('');}
  else body=`<div class="grid">${list.map(tripCard).join('')}</div>`;
- $('#app').innerHTML=`<div class="row" style="margin-bottom:12px">${[['yearCards','依年份卡片'],['timeline','時間軸列表'],['byCountry','依國家分組'],['coverWall','封面牆']].map(v=>`<button class="chip ${view===v[0]?'active':''}" data-view="${v[0]}">${v[1]}</button>`).join('')}<button class="btn primary" id="add-trip">＋ 新增行程</button></div>
- ${list.length?body:'<div class="card empty">尚無行程，新增第一趟吧。</div>'}`;
+ $('#app').innerHTML=`<div class="row" style="margin-bottom:12px">${[['yearCards','viewYearCards'],['timeline','viewTimeline'],['byCountry','viewByCountry'],['coverWall','viewCoverWall']].map(v=>`<button class="chip ${view===v[0]?'active':''}" data-view="${v[0]}">${t(v[1])}</button>`).join('')}<button class="btn primary" id="add-trip">${t('addTrip')}</button></div>
+ ${list.length?body:`<div class="card empty">${t('noTrips')}</div>`}`;
  $$('#app [data-view]').forEach(b=>b.onclick=()=>{settings().tripView=b.dataset.view;saveState();render();});
  $$('#app [data-trip]').forEach(b=>b.onclick=()=>{currentTripId=b.dataset.trip;detailTab='itinerary';render();});
  $('#add-trip').onclick=()=>tripForm();}
-function destFields(d={}){return `<div class="dest row" style="align-items:flex-end"><div style="flex:1"><label>國家</label><input class="d-country" list="country-list" value="${esc(d.countryName||'')}" placeholder="例如：日本"></div><div style="flex:1"><label>城市</label><input class="d-city" value="${esc(d.cityName||'')}" placeholder="例如：大阪"></div><div style="width:110px"><label>緯度（選填）</label><input class="d-lat" type="number" step="any" value="${d.lat??''}"></div><div style="width:110px"><label>經度（選填）</label><input class="d-lng" type="number" step="any" value="${d.lng??''}"></div></div>`;}
+function destFields(d={}){return `<div class="dest row" style="align-items:flex-end"><div style="flex:1"><label>${t('country')}</label><input class="d-country" list="country-list" value="${esc(d.countryName||'')}" placeholder="${t('egJapan')}"></div><div style="flex:1"><label>${t('city')}</label><input class="d-city" value="${esc(d.cityName||'')}" placeholder="${t('egOsaka')}"></div><div style="width:110px"><label>${t('latOpt')}</label><input class="d-lat" type="number" step="any" value="${d.lat??''}"></div><div style="width:110px"><label>${t('lngOpt')}</label><input class="d-lng" type="number" step="any" value="${d.lng??''}"></div></div>`;}
 function modal(html){$('#modal-root').innerHTML=`<div class="modal-back"><div class="modal">${html}</div></div>`;$('.modal-back').addEventListener('click',e=>{if(e.target.classList.contains('modal-back'))closeModal();});}
 function closeModal(){$('#modal-root').innerHTML='';}
 function tripForm(t){const isNew=!t;t=t||{title:'',startDate:'',endDate:'',summary:'',notes:'',status:'confirmed',destinations:[{}]};
- modal(`<h2>${isNew?'新增行程':'編輯行程'}</h2>
- <label>名稱</label><input id="f-title" value="${esc(t.title)}">
- <div class="row"><div style="flex:1"><label>開始日期（可留空）</label><input id="f-start" type="date" value="${t.startDate||''}"></div><div style="flex:1"><label>結束日期（可留空）</label><input id="f-end" type="date" value="${t.endDate||''}"></div></div>
- <label>狀態</label><select id="f-status"><option value="confirmed" ${t.status!=='draft'?'selected':''}>正式行程</option><option value="draft" ${t.status==='draft'?'selected':''}>草稿</option></select>
- <h3>目的地</h3><datalist id="country-list">${COUNTRIES.map(c=>`<option value="${c[0]}">`).join('')}</datalist>
+ modal(`<h2>${isNew?t('addTrip').replace('＋ ','').replace('+ ',''):t('editTrip')}</h2>
+ <label>${t('name')}</label><input id="f-title" value="${esc(t.title)}">
+ <div class="row"><div style="flex:1"><label>${t('startDateOpt')}</label><input id="f-start" type="date" value="${t.startDate||''}"></div><div style="flex:1"><label>${t('endDateOpt')}</label><input id="f-end" type="date" value="${t.endDate||''}"></div></div>
+ <label>${t('status')}</label><select id="f-status"><option value="confirmed" ${t.status!=='draft'?'selected':''}>${t('statusConfirmed')}</option><option value="draft" ${t.status==='draft'?'selected':''}>${t('statusDraft')}</option></select>
+ <h3>${t('destinations')}</h3><datalist id="country-list">${COUNTRIES.map(c=>`<option value="${c[0]}">`).join('')}</datalist>
  <div id="dests">${(t.destinations?.length?t.destinations:[{}]).map(destFields).join('')}</div>
- <button class="chip" id="add-dest" type="button">＋ 加一個城市</button>
- <label>簡介</label><input id="f-summary" value="${esc(t.summary||'')}">
- <label>備註（只轉機的國家寫這裡，不算去過）</label><textarea id="f-notes" rows="3">${esc(t.notes||'')}</textarea>
- <div class="row"><button class="btn primary" id="f-save">儲存</button><button class="btn" onclick="closeModal()">取消</button>${isNew?'':'<button class="btn" id="f-delete" style="color:var(--city)">刪除行程</button>'}</div>`);
+ <button class="chip" id="add-dest" type="button">${t('addCity')}</button>
+ <label>${t('summary')}</label><input id="f-summary" value="${esc(t.summary||'')}">
+ <label>${t('notesTransit')}</label><textarea id="f-notes" rows="3">${esc(t.notes||'')}</textarea>
+ <div class="row"><button class="btn primary" id="f-save">${t('save')}</button><button class="btn" onclick="closeModal()">${t('cancel')}</button>${isNew?'':`<button class="btn" id="f-delete" style="color:var(--city)">${t('deleteTrip')}</button>`}</div>`);
  $('#add-dest').onclick=()=>$('#dests').insertAdjacentHTML('beforeend',destFields());
- $('#f-save').onclick=()=>{const title=$('#f-title').value.trim();if(!title)return toast('請填行程名稱');
+ $('#f-save').onclick=()=>{const title=$('#f-title').value.trim();if(!title)return toast(t('fillTripName'));
   const destinations=$$('#dests .dest').map(el=>{const countryName=el.querySelector('.d-country').value.trim();const info=countryInfo(countryName);let lat=parseFloat(el.querySelector('.d-lat').value),lng=parseFloat(el.querySelector('.d-lng').value);if(isNaN(lat)&&info)lat=info[3];if(isNaN(lng)&&info)lng=info[4];return{countryName,countryCode:info?info[2]:'',cityName:el.querySelector('.d-city').value.trim(),lat:isNaN(lat)?null:lat,lng:isNaN(lng)?null:lng};}).filter(d=>d.countryName);
   Object.assign(t,{title,startDate:$('#f-start').value||null,endDate:$('#f-end').value||null,status:$('#f-status').value,summary:$('#f-summary').value,notes:$('#f-notes').value,destinations});
   if(isNew){t.id=uid();t.coverMediaId=null;t.coverCrop={x:50,y:50,scale:1};t.itinerary=[];state.trips.push(t);currentTripId=t.id;}
-  saveState();closeModal();render();toast('已儲存行程');};
- const del=$('#f-delete');if(del)del.onclick=()=>{if(!confirm('刪除這趟行程？花費與照片會一併刪除。'))return;state.trips=state.trips.filter(x=>x.id!==t.id);state.expenses=state.expenses.filter(e=>e.tripId!==t.id);state.media=state.media.filter(m=>m.tripId!==t.id);currentTripId=null;saveState();closeModal();render();};}
+  saveState();closeModal();render();toast(t('savedTrip'));};
+ const del=$('#f-delete');if(del)del.onclick=()=>{if(!confirm(t('confirmDeleteTrip')))return;state.trips=state.trips.filter(x=>x.id!==t.id);state.expenses=state.expenses.filter(e=>e.tripId!==t.id);state.media=state.media.filter(m=>m.tripId!==t.id);currentTripId=null;saveState();closeModal();render();};}
 
 function renderTripDetail(t){const c=coverOf(t);const ex=tripExpenses(t.id);const byCur={};for(const e of ex)byCur[e.currency]=(byCur[e.currency]||0)+e.amount;const twd=ex.reduce((s,e)=>s+(e.twdAmount||(e.fxRate?e.amount*e.fxRate:0)),0);
  let tab='';
- if(detailTab==='itinerary'){tab=`<div class="row"><button class="btn" id="add-itin">＋ 每日行程項目</button></div>${(t.itinerary||[]).map((i,idx)=>`<div class="card"><b>${esc(i.date||'')}</b> ${esc(i.title)}<div class="muted">${esc(i.notes||'')}</div><button class="chip" data-del-itin="${idx}">刪除</button></div>`).join('')||'<p class="muted">尚無每日行程。</p>'}`;}
- else if(detailTab==='expenses'){tab=`<div class="row"><button class="btn primary" id="add-exp">＋ 新增花費</button></div><table><tr><th>日期</th><th>項目</th><th>分類</th><th>金額</th><th></th></tr>${ex.sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(e=>`<tr><td>${e.date||''}</td><td>${esc(e.title)}<div class="muted">${esc(e.notes||'')}</div></td><td>${esc(e.category)}</td><td>${fmtMoney(e.amount,e.currency)}${e.fxRate?`<div class="muted">≈ TWD ${Math.round(e.amount*e.fxRate).toLocaleString()}</div>`:''}</td><td><button class="chip" data-del-exp="${e.id}">刪除</button></td></tr>`).join('')}</table>`;}
- else if(detailTab==='media'){tab=`<div class="row"><label class="btn primary">上傳照片／收據／票根<input type="file" id="media-up" accept="image/*" multiple hidden></label></div><div class="media-grid" style="margin-top:12px">${tripMedia(t.id).map(m=>`<figure><img src="${m.dataUrl}" alt=""><figcaption>${esc(m.kind)} · ${esc(m.caption||'')}</figcaption></figure>`).join('')||'<p class="muted">尚無照片。</p>'}</div>`;}
- else tab=`<div class="card"><h3>簡介</h3><p>${esc(t.summary||'')}</p><h3>備註</h3><p style="white-space:pre-wrap">${esc(t.notes||'')}</p></div>`;
- $('#app').innerHTML=`<button class="chip" id="back">← 行程列表</button>
- <div class="detail-cover" style="margin-top:12px">${c?`<img src="${c.dataUrl}" style="${coverStyle(t)}" alt="">`:esc(t.destinations?.[0]?.countryName||'旅')}<button class="btn edit-cover" id="edit-cover">編輯封面</button></div>
- <div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(t.title)}</h2><button class="btn" id="edit-trip">編輯</button></div>
- <p class="muted">${t.startDate||'日期未定'}${t.endDate?' – '+t.endDate:''} · ${tripDays(t)} 天<br>${(t.destinations||[]).map(d=>esc(d.countryName)+(d.cityName?' · '+esc(d.cityName):'')).join('、')}</p>
- <div class="card">總花費：${Object.entries(byCur).map(([cur,v])=>fmtMoney(v,cur)).join('、')||'尚無'}（共 ${ex.length} 筆${twd?'；台幣換算約 TWD '+Math.round(twd).toLocaleString():''}）</div>
- <div class="tabs">${[['itinerary','行程'],['expenses','花費'],['media','照片（'+tripMedia(t.id).length+'）'],['notes','備註']].map(x=>`<button class="chip ${detailTab===x[0]?'active':''}" data-tab="${x[0]}">${x[1]}</button>`).join('')}</div>${tab}`;
+ if(detailTab==='itinerary'){tab=`<div class="row"><button class="btn" id="add-itin">${t('addItin')}</button></div>${(t.itinerary||[]).map((i,idx)=>`<div class="card"><b>${esc(i.date||'')}</b> ${esc(i.title)}<div class="muted">${esc(i.notes||'')}</div><button class="chip" data-del-itin="${idx}">${t('delete')}</button></div>`).join('')||`<p class="muted">${t('noItin')}</p>`}`;}
+ else if(detailTab==='expenses'){tab=`<div class="row"><button class="btn primary" id="add-exp">${t('addExpense')}</button></div><table><tr><th>${t('thDate')}</th><th>${t('thItem')}</th><th>${t('thCategory')}</th><th>${t('thAmount')}</th><th></th></tr>${ex.sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(e=>`<tr><td>${e.date||''}</td><td>${esc(e.title)}<div class="muted">${esc(e.notes||'')}</div></td><td>${esc(catName(e.category))}</td><td>${fmtMoney(e.amount,e.currency)}${e.fxRate?`<div class="muted">${t('twdApprox',{n:num(e.amount*e.fxRate)})}</div>`:''}</td><td><button class="chip" data-del-exp="${e.id}">${t('delete')}</button></td></tr>`).join('')}</table>`;}
+ else if(detailTab==='media'){tab=`<div class="row"><label class="btn primary">${t('uploadMedia')}<input type="file" id="media-up" accept="image/*" multiple hidden></label></div><div class="media-grid" style="margin-top:12px">${tripMedia(t.id).map(m=>`<figure><img src="${m.dataUrl}" alt=""><figcaption>${esc(kindName(m.kind))} · ${esc(m.caption||'')}</figcaption></figure>`).join('')||`<p class="muted">${t('noPhotos')}</p>`}</div>`;}
+ else tab=`<div class="card"><h3>${t('summaryH')}</h3><p>${esc(t.summary||'')}</p><h3>${t('notesH')}</h3><p style="white-space:pre-wrap">${esc(t.notes||'')}</p></div>`;
+ $('#app').innerHTML=`<button class="chip" id="back">${t('backTrips')}</button>
+ <div class="detail-cover" style="margin-top:12px">${c?`<img src="${c.dataUrl}" style="${coverStyle(t)}" alt="">`:esc(countryDisplay(t.destinations?.[0]?.countryName||'')||t('tripFallback'))}<button class="btn edit-cover" id="edit-cover">${t('editCover')}</button></div>
+ <div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(t.title)}</h2><button class="btn" id="edit-trip">${t('edit')}</button></div>
+ <p class="muted">${t.startDate||t('dateTbd')}${t.endDate?' – '+t.endDate:''} · ${tripDays(t)} ${t('daysUnit')}<br>${(t.destinations||[]).map(d=>esc(countryDisplay(d.countryName))+(d.cityName?' · '+esc(d.cityName):'')).join(lang()==='en'?', ':'、')}</p>
+ <div class="card">${t('totalExpense')}: ${Object.entries(byCur).map(([cur,v])=>fmtMoney(v,cur)).join(lang()==='en'?', ':'、')||t('noneYet')} (${ex.length} ${t('entriesUnit')}${twd?'; '+t('twdApprox',{n:num(twd)}):''})</div>
+ <div class="tabs">${[['itinerary',t('tabItinerary')],['expenses',t('tabExpenses')],['media',t('tabMedia',{n:tripMedia(t.id).length})],['notes',t('tabNotes')]].map(x=>`<button class="chip ${detailTab===x[0]?'active':''}" data-tab="${x[0]}">${x[1]}</button>`).join('')}</div>${tab}`;
  $('#back').onclick=()=>{currentTripId=null;render();};
  $('#edit-trip').onclick=()=>tripForm(t);
  $('#edit-cover').onclick=()=>coverEditor(t);
  $$('#app [data-tab]').forEach(b=>b.onclick=()=>{detailTab=b.dataset.tab;render();});
- const ai=$('#add-itin');if(ai)ai.onclick=()=>{modal(`<h2>每日行程項目</h2><label>日期</label><input id="i-date" type="date"><label>標題</label><input id="i-title"><label>備註</label><textarea id="i-notes" rows="2"></textarea><div class="row"><button class="btn primary" id="i-save">儲存</button><button class="btn" onclick="closeModal()">取消</button></div>`);$('#i-save').onclick=()=>{t.itinerary=t.itinerary||[];t.itinerary.push({date:$('#i-date').value,title:$('#i-title').value,notes:$('#i-notes').value});saveState();closeModal();render();};};
+ const ai=$('#add-itin');if(ai)ai.onclick=()=>{modal(`<h2>${t('itinItem')}</h2><label>${t('date')}</label><input id="i-date" type="date"><label>${t('title')}</label><input id="i-title"><label>${t('notes')}</label><textarea id="i-notes" rows="2"></textarea><div class="row"><button class="btn primary" id="i-save">${t('save')}</button><button class="btn" onclick="closeModal()">${t('cancel')}</button></div>`);$('#i-save').onclick=()=>{t.itinerary=t.itinerary||[];t.itinerary.push({date:$('#i-date').value,title:$('#i-title').value,notes:$('#i-notes').value});saveState();closeModal();render();};};
  $$('#app [data-del-itin]').forEach(b=>b.onclick=()=>{t.itinerary.splice(+b.dataset.delItin,1);saveState();render();});
  const ae=$('#add-exp');if(ae)ae.onclick=()=>expenseForm(t.id);
  $$('#app [data-del-exp]').forEach(b=>b.onclick=()=>{state.expenses=state.expenses.filter(e=>e.id!==b.dataset.delExp);saveState();render();});
- const mu=$('#media-up');if(mu)mu.onchange=async()=>{for(const f of mu.files){state.media.push({id:uid(),tripId:t.id,kind:'照片',caption:f.name,dataUrl:await fileToDataURL(f)});}saveState();render();toast('已上傳');};}
-function expenseForm(tripId,preset={}){modal(`<h2>新增花費</h2><label>項目</label><input id="e-title" value="${esc(preset.title||'')}"><label>日期</label><input id="e-date" type="date" value="${preset.date||''}">
- <div class="row"><div style="flex:1"><label>金額</label><input id="e-amount" type="number" step="any" value="${preset.amount??''}"></div><div style="width:120px"><label>幣別</label><input id="e-cur" value="${preset.currency||'JPY'}"></div></div>
- <label>分類</label><select id="e-cat">${CATEGORIES.map(c=>`<option ${preset.category===c?'selected':''}>${c}</option>`).join('')}</select>
- <div class="row"><div style="flex:1"><label>實際台幣金額（選填，優先）</label><input id="e-twd" type="number" step="any"></div><div style="flex:1"><label>固定匯率（選填）</label><input id="e-fx" type="number" step="any"></div></div>
- <label>備註</label><input id="e-notes"><div class="row"><button class="btn primary" id="e-save">儲存</button><button class="btn" onclick="closeModal()">取消</button></div>`);
- $('#e-save').onclick=async()=>{const e={id:uid(),tripId,title:$('#e-title').value||'花費',date:$('#e-date').value||null,amount:parseFloat($('#e-amount').value)||0,currency:$('#e-cur').value.toUpperCase()||'TWD',category:$('#e-cat').value,twdAmount:parseFloat($('#e-twd').value)||null,fxRate:parseFloat($('#e-fx').value)||null,fxSource:$('#e-fx').value?'手動':'' ,notes:$('#e-notes').value};
-  if(!e.twdAmount&&!e.fxRate&&e.currency!=='TWD'&&e.date){try{const r=await (await fetch(`https://api.frankfurter.dev/v2/rate/${e.currency}/TWD?date=${e.date}`)).json();if(r.rate){e.fxRate=r.rate;e.fxDate=r.date||e.date;e.fxSource='Frankfurter 每日參考匯率';}}catch(_){}}
-  state.expenses.push(e);saveState();closeModal();render();toast('已新增花費');};}
+ const mu=$('#media-up');if(mu)mu.onchange=async()=>{for(const f of mu.files){state.media.push({id:uid(),tripId:t.id,kind:'照片',caption:f.name,dataUrl:await fileToDataURL(f)});}saveState();render();toast(t('uploaded'));};}
+function expenseForm(tripId,preset={}){modal(`<h2>${t('addExpense').replace('＋ ','').replace('+ ','')}</h2><label>${t('item')}</label><input id="e-title" value="${esc(preset.title||'')}"><label>${t('date')}</label><input id="e-date" type="date" value="${preset.date||''}">
+ <div class="row"><div style="flex:1"><label>${t('amount')}</label><input id="e-amount" type="number" step="any" value="${preset.amount??''}"></div><div style="width:120px"><label>${t('currency')}</label><input id="e-cur" value="${preset.currency||'JPY'}"></div></div>
+ <label>${t('category')}</label><select id="e-cat">${CATEGORIES.map(c=>`<option value="${c}" ${preset.category===c?'selected':''}>${catName(c)}</option>`).join('')}</select>
+ <div class="row"><div style="flex:1"><label>${t('twdActualOpt')}</label><input id="e-twd" type="number" step="any"></div><div style="flex:1"><label>${t('fxOpt')}</label><input id="e-fx" type="number" step="any"></div></div>
+ <label>${t('notes')}</label><input id="e-notes"><div class="row"><button class="btn primary" id="e-save">${t('save')}</button><button class="btn" onclick="closeModal()">${t('cancel')}</button></div>`);
+ $('#e-save').onclick=async()=>{const e={id:uid(),tripId,title:$('#e-title').value||t('expense'),date:$('#e-date').value||null,amount:parseFloat($('#e-amount').value)||0,currency:$('#e-cur').value.toUpperCase()||'TWD',category:$('#e-cat').value,twdAmount:parseFloat($('#e-twd').value)||null,fxRate:parseFloat($('#e-fx').value)||null,fxSource:$('#e-fx').value?t('manual'):'' ,notes:$('#e-notes').value};
+  if(!e.twdAmount&&!e.fxRate&&e.currency!=='TWD'&&e.date){try{const r=await (await fetch(`https://api.frankfurter.dev/v2/rate/${e.currency}/TWD?date=${e.date}`)).json();if(r.rate){e.fxRate=r.rate;e.fxDate=r.date||e.date;e.fxSource=t('fxFrankfurter');}}catch(_){}}
+  state.expenses.push(e);saveState();closeModal();render();toast(t('addedExpense'));};}
 
 /* ---------- 封面編輯與裁切（拖曳＋手勢縮放，無滑桿） ---------- */
 function coverEditor(t){const media=tripMedia(t.id);
- modal(`<h2>編輯封面</h2><div class="row"><label class="btn primary">上傳新照片<input type="file" id="cover-up" accept="image/*" hidden></label><button class="btn" id="cover-remove">移除封面（回到預設）</button></div>
- <div class="media-grid" style="margin-top:14px">${media.map(m=>`<figure><img src="${m.dataUrl}" data-cover-pick="${m.id}" style="cursor:pointer;${t.coverMediaId===m.id?'outline:3px solid var(--accent)':''}" alt=""><figcaption>${esc(m.kind)}${t.coverMediaId===m.id?' · 目前封面':''}</figcaption></figure>`).join('')||'<p class="muted">這趟行程還沒有照片，先上傳一張。</p>'}</div>`);
+ modal(`<h2>${t('editCover')}</h2><div class="row"><label class="btn primary">${t('uploadNewPhoto')}<input type="file" id="cover-up" accept="image/*" hidden></label><button class="btn" id="cover-remove">${t('removeCover')}</button></div>
+ <div class="media-grid" style="margin-top:14px">${media.map(m=>`<figure><img src="${m.dataUrl}" data-cover-pick="${m.id}" style="cursor:pointer;${t.coverMediaId===m.id?'outline:3px solid var(--accent)':''}" alt=""><figcaption>${esc(kindName(m.kind))}${t.coverMediaId===m.id?' · '+t('currentCover'):''}</figcaption></figure>`).join('')||`<p class="muted">${t('noTripPhotos')}</p>`}</div>`);
  $$('#modal-root [data-cover-pick]').forEach(img=>img.onclick=()=>cropEditor(t,state.media.find(m=>m.id===img.dataset.coverPick)));
- $('#cover-remove').onclick=()=>{t.coverMediaId=null;t.coverCrop={x:50,y:50,scale:1};saveState();closeModal();render();toast('已移除封面');};
+ $('#cover-remove').onclick=()=>{t.coverMediaId=null;t.coverCrop={x:50,y:50,scale:1};saveState();closeModal();render();toast(t('removedCover'));};
  $('#cover-up').onchange=async e=>{const f=e.target.files[0];if(!f)return;const m={id:uid(),tripId:t.id,kind:'照片',caption:f.name,dataUrl:await fileToDataURL(f)};state.media.push(m);saveState();cropEditor(t,m);};}
 function cropEditor(t,m){let crop={...(t.coverMediaId===m.id?t.coverCrop:{x:50,y:50,scale:1})};
- modal(`<h2>封面裁切</h2><p class="muted">拖曳移動焦點，雙指捏合縮放（桌面滾輪）。</p>
+ modal(`<h2>${t('coverCrop')}</h2><p class="muted">${t('cropHint')}</p>
  <div class="crop-stage" id="crop-stage"><img id="crop-img" src="${m.dataUrl}" alt=""></div>
- <div class="crop-previews">${[['封面牆 4:3','4/3'],['行程卡片 2:1','2/1']].map(p=>`<div><div class="pv" style="aspect-ratio:${p[1]}"><img class="crop-pv" src="${m.dataUrl}" alt=""></div><div class="muted">${p[0]}</div></div>`).join('')}</div>
- <div class="row" style="margin-top:14px"><button class="btn primary" id="crop-save">儲存封面</button><button class="btn" id="crop-reset">重置置中</button><button class="btn" onclick="closeModal()">取消</button></div>`);
+ <div class="crop-previews">${[['coverWall43','4/3'],['tripCard21','2/1']].map(p=>`<div><div class="pv" style="aspect-ratio:${p[1]}"><img class="crop-pv" src="${m.dataUrl}" alt=""></div><div class="muted">${t(p[0])}</div></div>`).join('')}</div>
+ <div class="row" style="margin-top:14px"><button class="btn primary" id="crop-save">${t('saveCover')}</button><button class="btn" id="crop-reset">${t('resetCenter')}</button><button class="btn" onclick="closeModal()">${t('cancel')}</button></div>`);
  const stage=$('#crop-stage');
  function apply(){const s=`object-position:${crop.x}% ${crop.y}%;transform:scale(${crop.scale});transform-origin:${crop.x}% ${crop.y}%`;$('#crop-img').style.cssText=s;$$('.crop-pv').forEach(i=>i.style.cssText=s);}
  apply();
@@ -185,7 +310,7 @@ function cropEditor(t,m){let crop={...(t.coverMediaId===m.id?t.coverCrop:{x:50,y
  stage.addEventListener('touchend',()=>pinch=0);
  stage.addEventListener('wheel',e=>{e.preventDefault();crop.scale=Math.max(1,Math.min(3,crop.scale*(e.deltaY>0?.92:1.08)));apply();},{passive:false});
  $('#crop-reset').onclick=()=>{crop={x:50,y:50,scale:1};apply();};
- $('#crop-save').onclick=()=>{t.coverMediaId=m.id;t.coverCrop=crop;saveState();closeModal();render();toast('已更新封面照片');};}
+ $('#crop-save').onclick=()=>{t.coverMediaId=m.id;t.coverCrop=crop;saveState();closeModal();render();toast(t('updatedCover'));};}
 
 /* ---------- EXIF（JPEG APP1：拍攝日期＋GPS） ---------- */
 async function readExif(file){try{const buf=await file.arrayBuffer();const v=new DataView(buf);if(v.getUint16(0)!==0xFFD8)return{};
@@ -215,86 +340,89 @@ function suggestTrip(exif){let best=null;
  if(best&&(best.inRange||(best.dist!=null&&best.dist<300)))return best;return null;}
 
 /* ---------- 待整理 ---------- */
-function problemGroup(p){if(!p.date)return'日期不清楚';if(!p.cityName)return'城市待確認';if(p.kind!=='照片'&&p.amount==null)return'金額缺漏';return'資料完整';}
+function problemGroup(p){if(!p.date)return'grpDateUnclear';if(!p.cityName)return'grpCityTbc';if(p.kind!=='照片'&&p.amount==null)return'grpAmountMissing';return'grpComplete';}
+function suggestionText(p){if(p.suggestionTripTitle)return p.suggestionTripTitle+(p.suggestionCity?'・'+p.suggestionCity:'')+(p.suggestionDist!=null?t('kmAway',{n:Math.round(p.suggestionDist)}):'');return p.suggestion||null;}
 function renderPending(){const list=state.pending;
- $('#app').innerHTML=`<h2>待整理</h2><p class="muted">每張都要逐張確認，才歸入行程與統計。已完成進度：${list.length?0:0}／${list.length} 待確認。</p>
- <div class="card"><div class="row"><select id="up-kind" style="width:150px;margin:0"><option>收據</option><option>票根</option><option>照片</option></select>
- <label class="btn primary">上傳<input type="file" id="pending-up" accept="image/*" multiple hidden></label>
- <button class="btn" id="pending-manual">手動輸入</button></div>
- <p class="muted">照片會讀 EXIF 拍攝日期與 GPS 建議歸入行程；收據／票根上傳後逐張填確認欄位。</p></div>
- ${list.map(p=>`<div class="card"><div class="row" style="align-items:flex-start">${p.dataUrl?`<img src="${p.dataUrl}" style="width:90px;height:90px;object-fit:cover;border-radius:10px" alt="">`:''}<div style="flex:1"><b>${esc(p.title||p.kind)}</b><div class="muted">${problemGroup(p)} · ${p.date||'日期待確認'} · ${esc(p.countryName||'')}${p.cityName?' · '+esc(p.cityName):''}${p.amount!=null?' · '+fmtMoney(p.amount,p.currency):''}</div>${p.suggestion?`<div>建議歸入「${esc(p.suggestion)}」</div>`:'<div class="muted">待確認：請手動選擇行程與城市</div>'}</div><button class="btn primary" data-confirm="${p.id}">逐張確認</button><button class="chip" data-del-pending="${p.id}">刪除</button></div></div>`).join('')||'<div class="card empty">待整理是空的。</div>'}`;
+ $('#app').innerHTML=`<h2>${t('pendingTitle')}</h2><p class="muted">${t('pendingHint',{done:0,total:list.length})}</p>
+ <div class="card"><div class="row"><select id="up-kind" style="width:150px;margin:0">${['收據','票根','照片'].map(k=>`<option value="${k}">${kindName(k)}</option>`).join('')}</select>
+ <label class="btn primary">${t('upload')}<input type="file" id="pending-up" accept="image/*" multiple hidden></label>
+ <button class="btn" id="pending-manual">${t('manualInput')}</button></div>
+ <p class="muted">${t('pendingUploadHint')}</p></div>
+ ${list.map(p=>`<div class="card"><div class="row" style="align-items:flex-start">${p.dataUrl?`<img src="${p.dataUrl}" style="width:90px;height:90px;object-fit:cover;border-radius:10px" alt="">`:''}<div style="flex:1"><b>${esc(p.title||kindName(p.kind))}</b><div class="muted">${t(problemGroup(p))} · ${p.date||t('dateTbc')} · ${esc(countryDisplay(p.countryName||''))}${p.cityName?' · '+esc(p.cityName):''}${p.amount!=null?' · '+fmtMoney(p.amount,p.currency):''}</div>${suggestionText(p)?`<div>${t('suggestInto',{s:esc(suggestionText(p))})}</div>`:`<div class="muted">${t('tbcManual')}</div>`}</div><button class="btn primary" data-confirm="${p.id}">${t('confirmEach')}</button><button class="chip" data-del-pending="${p.id}">${t('delete')}</button></div></div>`).join('')||`<div class="card empty">${t('pendingEmpty')}</div>`}`;
  $('#pending-up').onchange=async e=>{const kind=$('#up-kind').value;
   for(const f of e.target.files){const exif=kind==='照片'?await readExif(f):{};const sug=suggestTrip(exif);
    state.pending.push({id:uid(),kind,title:f.name.replace(/\.[^.]+$/,''),dataUrl:await fileToDataURL(f),date:exif.date||null,lat:exif.lat??null,lng:exif.lng??null,
     countryName:sug?sug.dest.countryName:'',cityName:sug?sug.dest.cityName:'',amount:null,currency:'JPY',category:'其他',
-    suggestion:sug?`${sug.trip.title}${sug.dest.cityName?'・'+sug.dest.cityName:''}${sug.dist!=null?'（距 '+Math.round(sug.dist)+' 公里）':''}`:null,suggestedTripId:sug?sug.trip.id:null});}
-  saveState();render();toast('已加入待整理');};
+    suggestion:null,suggestionTripTitle:sug?sug.trip.title:null,suggestionCity:sug?sug.dest.cityName:'',suggestionDist:sug?sug.dist:null,suggestedTripId:sug?sug.trip.id:null});}
+  saveState();render();toast(t('addedPending'));};
  $('#pending-manual').onclick=()=>{state.pending.push({id:uid(),kind:'收據',title:'',dataUrl:null,date:null,countryName:'',cityName:'',amount:null,currency:'JPY',category:'其他',suggestion:null});saveState();render();};
  $$('#app [data-del-pending]').forEach(b=>b.onclick=()=>{state.pending=state.pending.filter(p=>p.id!==b.dataset.delPending);saveState();render();});
  $$('#app [data-confirm]').forEach(b=>b.onclick=()=>confirmPending(state.pending.find(p=>p.id===b.dataset.confirm)));}
-function confirmPending(p){modal(`<h2>逐張確認</h2>${p.dataUrl?`<img src="${p.dataUrl}" style="width:100%;max-height:320px;object-fit:contain;border-radius:12px" alt="">`:''}
- ${p.suggestion?`<p>建議歸入「${esc(p.suggestion)}」</p>`:'<p class="muted">待確認：請手動選擇行程與城市</p>'}
- <label>名稱</label><input id="p-title" value="${esc(p.title||'')}">
- <div class="row"><div style="flex:1"><label>國家</label><input id="p-country" list="country-list" value="${esc(p.countryName||'')}"><datalist id="country-list">${COUNTRIES.map(c=>`<option value="${c[0]}">`).join('')}</datalist></div><div style="flex:1"><label>城市</label><input id="p-city" value="${esc(p.cityName||'')}"></div></div>
- <label>日期</label><input id="p-date" type="date" value="${p.date||''}">
- ${p.kind==='照片'?'':`<div class="row"><div style="flex:1"><label>金額（不清楚可留空）</label><input id="p-amount" type="number" step="any" value="${p.amount??''}"></div><div style="width:120px"><label>幣別</label><input id="p-cur" value="${p.currency||'JPY'}"></div></div><label>分類</label><select id="p-cat">${CATEGORIES.map(c=>`<option ${p.category===c?'selected':''}>${c}</option>`).join('')}</select>`}
- <label>歸入行程</label><select id="p-trip"><option value="">（請選擇）</option>${state.trips.map(t=>`<option value="${t.id}" ${p.suggestedTripId===t.id?'selected':''}>${esc(t.title)}</option>`).join('')}<option value="__new">建立新行程</option></select>
- <div class="row"><button class="btn primary" id="p-save">確認歸入</button><button class="btn" onclick="closeModal()">稍後再說</button></div>`);
- $('#p-save').onclick=async()=>{let tripId=$('#p-trip').value;if(!tripId)return toast('請先選擇歸入行程');
+function confirmPending(p){modal(`<h2>${t('confirmTitle')}</h2>${p.dataUrl?`<img src="${p.dataUrl}" style="width:100%;max-height:320px;object-fit:contain;border-radius:12px" alt="">`:''}
+ ${suggestionText(p)?`<p>${t('suggestInto',{s:esc(suggestionText(p))})}</p>`:`<p class="muted">${t('tbcManual')}</p>`}
+ <label>${t('name')}</label><input id="p-title" value="${esc(p.title||'')}">
+ <div class="row"><div style="flex:1"><label>${t('country')}</label><input id="p-country" list="country-list" value="${esc(p.countryName||'')}"><datalist id="country-list">${COUNTRIES.map(c=>`<option value="${c[0]}">`).join('')}</datalist></div><div style="flex:1"><label>${t('city')}</label><input id="p-city" value="${esc(p.cityName||'')}"></div></div>
+ <label>${t('date')}</label><input id="p-date" type="date" value="${p.date||''}">
+ ${p.kind==='照片'?'':`<div class="row"><div style="flex:1"><label>${t('amountOpt')}</label><input id="p-amount" type="number" step="any" value="${p.amount??''}"></div><div style="width:120px"><label>${t('currency')}</label><input id="p-cur" value="${p.currency||'JPY'}"></div></div><label>${t('category')}</label><select id="p-cat">${CATEGORIES.map(c=>`<option value="${c}" ${p.category===c?'selected':''}>${catName(c)}</option>`).join('')}</select>`}
+ <label>${t('intoTrip')}</label><select id="p-trip"><option value="">${t('pleaseSelect')}</option>${state.trips.map(t=>`<option value="${t.id}" ${p.suggestedTripId===t.id?'selected':''}>${esc(t.title)}</option>`).join('')}<option value="__new">${t('createNewTrip')}</option></select>
+ <div class="row"><button class="btn primary" id="p-save">${t('confirmInto')}</button><button class="btn" onclick="closeModal()">${t('later')}</button></div>`);
+ $('#p-save').onclick=async()=>{let tripId=$('#p-trip').value;if(!tripId)return toast(t('selectTripFirst'));
   const countryName=$('#p-country').value.trim(),cityName=$('#p-city').value.trim(),info=countryInfo(countryName);
   if(tripId==='__new'){const t={id:uid(),title:$('#p-title').value||(countryName+cityName),startDate:$('#p-date').value||null,endDate:$('#p-date').value||null,status:'confirmed',summary:'',notes:'',coverMediaId:null,coverCrop:{x:50,y:50,scale:1},itinerary:[],destinations:countryName?[{countryName,countryCode:info?info[2]:'',cityName,lat:p.lat??(info?info[3]:null),lng:p.lng??(info?info[4]:null)}]:[]};state.trips.push(t);tripId=t.id;}
   const t=tripById(tripId);
   if(countryName&&!(t.destinations||[]).some(d=>d.countryName===countryName&&d.cityName===cityName)){t.destinations=t.destinations||[];t.destinations.push({countryName,countryCode:info?info[2]:'',cityName,lat:p.lat??(info?info[3]:null),lng:p.lng??(info?info[4]:null)});}
   if(p.dataUrl)state.media.push({id:uid(),tripId,kind:p.kind,caption:$('#p-title').value,dataUrl:p.dataUrl});
-  if(p.kind!=='照片'){const amount=parseFloat($('#p-amount').value);if(!isNaN(amount)){const e={id:uid(),tripId,title:$('#p-title').value||p.kind,date:$('#p-date').value||null,amount,currency:$('#p-cur').value.toUpperCase()||'JPY',category:$('#p-cat').value,notes:cityName?countryName+' '+cityName:''};
-   if(e.currency!=='TWD'&&e.date){try{const r=await (await fetch(`https://api.frankfurter.dev/v2/rate/${e.currency}/TWD?date=${e.date}`)).json();if(r.rate){e.fxRate=r.rate;e.fxDate=r.date||e.date;e.fxSource='Frankfurter 每日參考匯率';}}catch(_){}}
+  if(p.kind!=='照片'){const amount=parseFloat($('#p-amount').value);if(!isNaN(amount)){const e={id:uid(),tripId,title:$('#p-title').value||kindName(p.kind),date:$('#p-date').value||null,amount,currency:$('#p-cur').value.toUpperCase()||'JPY',category:$('#p-cat').value,notes:cityName?countryName+' '+cityName:''};
+   if(e.currency!=='TWD'&&e.date){try{const r=await (await fetch(`https://api.frankfurter.dev/v2/rate/${e.currency}/TWD?date=${e.date}`)).json();if(r.rate){e.fxRate=r.rate;e.fxDate=r.date||e.date;e.fxSource=t('fxFrankfurter');}}catch(_){}}
    state.expenses.push(e);}}
-  state.pending=state.pending.filter(x=>x.id!==p.id);saveState();closeModal();render();toast('已確認歸入');};}
+  state.pending=state.pending.filter(x=>x.id!==p.id);saveState();closeModal();render();toast(t('confirmedInto'));};}
 
 /* ---------- 統計 ---------- */
 function renderStats(){let body='';
  if(statsTab==='expense'){const byCur={},byCat={};let twd=0,missing=0;
   for(const e of state.expenses){byCur[e.currency]=(byCur[e.currency]||0)+e.amount;byCat[e.category]=(byCat[e.category]||0)+(e.twdAmount||(e.fxRate?e.amount*e.fxRate:0));if(e.twdAmount)twd+=e.twdAmount;else if(e.fxRate)twd+=e.amount*e.fxRate;else if(e.currency!=='TWD')missing++;}
-  body=`<div class="card"><h3>原幣別總額</h3>${Object.entries(byCur).map(([c,v])=>`<p>${fmtMoney(v,c)}</p>`).join('')||'<p class="muted">尚無花費。</p>'}<p><b>台幣換算約 TWD ${Math.round(twd).toLocaleString()}</b>${missing?`（${missing} 筆匯率待確認未計）`:''}</p></div>
-  <div class="card"><h3>分類（台幣換算）</h3>${CATEGORIES.map(c=>`<p>${c}：TWD ${Math.round(byCat[c]||0).toLocaleString()}</p>`).join('')}</div>`;}
+  body=`<div class="card"><h3>${t('byCurrency')}</h3>${Object.entries(byCur).map(([c,v])=>`<p>${fmtMoney(v,c)}</p>`).join('')||`<p class="muted">${t('noExpenses')}</p>`}<p><b>${t('twdTotal',{n:num(twd)})}</b>${missing?t('fxMissing',{n:missing}):''}</p></div>
+  <div class="card"><h3>${t('byCategory')}</h3>${CATEGORIES.map(c=>`<p>${catName(c)}: TWD ${num(byCat[c]||0)}</p>`).join('')}</div>`;}
  else{body=years().map(y=>{const ts=state.trips.filter(t=>(t.startDate||'').startsWith(y));const vs=visits().filter(v=>(v.startDate||'').startsWith(y));
-  return `<div class="card"><h3>${y}</h3><p>${ts.length} 趟行程 · ${ts.reduce((s,t)=>s+tripDays(t),0)} 天 · ${new Set(vs.map(v=>v.countryName)).size} 個國家 · ${new Set(vs.map(v=>v.cityName)).size} 座城市</p>${ts.map(t=>`<button class="country-row" data-trip="${t.id}"><span>${esc(t.title)}</span><span class="muted">${t.startDate||''}</span></button>`).join('')}</div>`;}).join('')||'<div class="card empty">尚無年度紀錄。</div>';}
- $('#app').innerHTML=`<h2>統計</h2><div class="tabs"><button class="chip ${statsTab==='expense'?'active':''}" data-stats="expense">花費分析</button><button class="chip ${statsTab==='year'?'active':''}" data-stats="year">年度回顧</button></div>${body}
- <div class="card"><h3>匯出</h3><div class="row"><button class="btn" id="csv-trips">CSV 行程清單</button><button class="btn" id="csv-exp">CSV 花費明細</button><button class="btn" id="csv-places">CSV 國家城市統計</button></div></div>`;
+  return `<div class="card"><h3>${y}</h3><p>${t('yearLine',{trips:ts.length,days:ts.reduce((s,t)=>s+tripDays(t),0),countries:new Set(vs.map(v=>v.countryName)).size,cities:new Set(vs.map(v=>v.cityName)).size})}</p>${ts.map(t=>`<button class="country-row" data-trip="${t.id}"><span>${esc(t.title)}</span><span class="muted">${t.startDate||''}</span></button>`).join('')}</div>`;}).join('')||`<div class="card empty">${t('noYearRecords')}</div>`;}
+ $('#app').innerHTML=`<h2>${t('stats')}</h2><div class="tabs"><button class="chip ${statsTab==='expense'?'active':''}" data-stats="expense">${t('expenseAnalysis')}</button><button class="chip ${statsTab==='year'?'active':''}" data-stats="year">${t('yearReview')}</button></div>${body}
+ <div class="card"><h3>${t('exportH')}</h3><div class="row"><button class="btn" id="csv-trips">${t('csvTrips')}</button><button class="btn" id="csv-exp">${t('csvExpenses')}</button><button class="btn" id="csv-places">${t('csvPlaces')}</button></div></div>`;
  $$('#app [data-stats]').forEach(b=>b.onclick=()=>{statsTab=b.dataset.stats;render();});
  $$('#app [data-trip]').forEach(b=>b.onclick=()=>{currentTripId=b.dataset.trip;page='trips';render();});
  const csv=(name,rows)=>download(name,new Blob(['\ufeff'+rows.map(r=>r.map(x=>`"${String(x??'').replace(/"/g,'""')}"`).join(',')).join('\n')],{type:'text/csv'}));
- $('#csv-trips').onclick=()=>csv('行程清單.csv',[['名稱','開始','結束','天數','國家城市'],...state.trips.map(t=>[t.title,t.startDate,t.endDate,tripDays(t),(t.destinations||[]).map(d=>d.countryName+' '+d.cityName).join('、')])]);
- $('#csv-exp').onclick=()=>csv('花費明細.csv',[['行程','日期','項目','分類','金額','幣別','匯率','台幣換算'],...state.expenses.map(e=>[tripById(e.tripId)?.title||'',e.date,e.title,e.category,e.amount,e.currency,e.fxRate||'',e.twdAmount||(e.fxRate?Math.round(e.amount*e.fxRate):'')])]);
- $('#csv-places').onclick=()=>{const g={};for(const v of visits()){const k=v.countryName+'/'+v.cityName;g[k]=(g[k]||0)+1;}csv('國家城市統計.csv',[['國家','城市','造訪次數'],...Object.entries(g).map(([k,n])=>[...k.split('/'),n])]);};}
+ $('#csv-trips').onclick=()=>csv(t('csvTripsFile'),[[t('csvTripName'),t('csvStart'),t('csvEnd'),t('csvDays'),t('csvPlacesCol')],...state.trips.map(t=>[t.title,t.startDate,t.endDate,tripDays(t),(t.destinations||[]).map(d=>countryDisplay(d.countryName)+' '+d.cityName).join(lang()==='en'?', ':'、')])]);
+ $('#csv-exp').onclick=()=>csv(t('csvExpensesFile'),[[t('csvTrip'),t('thDate'),t('thItem'),t('thCategory'),t('thAmount'),t('currency'),t('csvFx'),t('csvTwd')],...state.expenses.map(e=>[tripById(e.tripId)?.title||'',e.date,e.title,catName(e.category),e.amount,e.currency,e.fxRate||'',e.twdAmount||(e.fxRate?Math.round(e.amount*e.fxRate):'')])]);
+ $('#csv-places').onclick=()=>{const g={};for(const v of visits()){const k=v.countryName+'/'+v.cityName;g[k]=(g[k]||0)+1;}csv(t('csvPlacesFile'),[[t('country'),t('city'),t('csvVisits')],...Object.entries(g).map(([k,n])=>{const parts=k.split('/');return[countryDisplay(parts[0]),parts.slice(1).join('/'),n];})]);};}
 
 /* ---------- 主題與備份 ---------- */
-function renderTheme(){$('#app').innerHTML=`<h2>主題</h2><div class="theme-grid">${Object.entries(THEMES).map(([k,t])=>`<button class="theme-card ${settings().theme===k?'active':''}" data-theme="${k}"><span class="swatches"><i style="background:${t.bg}"></i><i style="background:${t.visited}"></i><i style="background:${t.city}"></i></span>${t.name}${settings().theme===k?' · 使用中':''}</button>`).join('')}</div>
- <div class="card" style="margin-top:14px"><h3>地球轉動速度</h3><p class="muted">目前速度為 1.0 倍（最慢），可調到 10.0 倍。</p><input type="range" id="speed" min="1" max="10" step="0.1" value="${settings().globeSpeed||1}"><p><b id="speed-val">${(settings().globeSpeed||1).toFixed(1)} 倍</b></p></div>
- <div class="card"><h3>備份與還原</h3><p class="muted">ZIP 完整包：data.json＋media/ 原圖＋manifest.json，可與 Muse 版互相搬移。資料只存在這台裝置，建議定期備份。</p>
- <div class="row"><button class="btn primary" id="backup">匯出 ZIP 備份</button><label class="btn">還原 ZIP 備份<input type="file" id="restore" accept=".zip" hidden></label></div></div>`;
+function renderTheme(){$('#app').innerHTML=`<h2>${t('theme')}</h2><div class="theme-grid">${Object.entries(THEMES).map(([k,t])=>`<button class="theme-card ${settings().theme===k?'active':''}" data-theme="${k}"><span class="swatches"><i style="background:${t.bg}"></i><i style="background:${t.visited}"></i><i style="background:${t.city}"></i></span>${themeName(k)}${settings().theme===k?t('inUse'):''}</button>`).join('')}</div>
+ <div class="card" style="margin-top:14px"><h3>${t('globeSpeed')}</h3><p class="muted">${t('speedHint')}</p><input type="range" id="speed" min="1" max="10" step="0.1" value="${settings().globeSpeed||1}"><p><b id="speed-val">${(settings().globeSpeed||1).toFixed(1)} ${t('speedUnit')}</b></p></div>
+ <div class="card"><h3>${t('language')}</h3><div class="row"><button class="chip ${lang()==='zh'?'active':''}" data-lang="zh">${t('langZh')}</button><button class="chip ${lang()==='en'?'active':''}" data-lang="en">${t('langEn')}</button></div></div>
+ <div class="card"><h3>${t('backupRestore')}</h3><p class="muted">${t('backupHint')}</p>
+ <div class="row"><button class="btn primary" id="backup">${t('exportBackup')}</button><label class="btn">${t('restoreBackup')}<input type="file" id="restore" accept=".zip" hidden></label></div></div>`;
  $$('#app [data-theme]').forEach(b=>b.onclick=()=>{applyTheme(b.dataset.theme,true);renderTheme();});
- $('#speed').oninput=e=>{settings().globeSpeed=parseFloat(e.target.value);$('#speed-val').textContent=settings().globeSpeed.toFixed(1)+' 倍';saveState();};
+ $$('#app [data-lang]').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
+ $('#speed').oninput=e=>{settings().globeSpeed=parseFloat(e.target.value);$('#speed-val').textContent=settings().globeSpeed.toFixed(1)+' '+t('speedUnit');saveState();};
  $('#backup').onclick=exportBackup;
  $('#restore').onchange=e=>{if(e.target.files[0])importBackup(e.target.files[0]);};}
 async function sha256(buf){const h=await crypto.subtle.digest('SHA-256',buf);return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('');}
-async function exportBackup(){if(typeof JSZip==='undefined')return toast('備份元件尚未載入，請連網後再試');
+async function exportBackup(){if(typeof JSZip==='undefined')return toast(t('backupNotLoaded'));
  const zip=new JSZip();const mediaMeta=[];
  for(const m of state.media){const blob=await (await fetch(m.dataUrl)).blob();const ext=(blob.type.split('/')[1]||'jpg').replace('jpeg','jpg');const path=`media/${m.id}.${ext}`;zip.file(path,blob);mediaMeta.push({id:m.id,path,sha256:await sha256(await blob.arrayBuffer())});}
  const data={format:'travel-record-backup',version:1,trips:state.trips,expenses:state.expenses,media:state.media.map(({dataUrl,...m})=>m),pending:state.pending.map(({dataUrl,...p})=>p),settings:state.settings};
  zip.file('data.json',JSON.stringify(data,null,2));
  zip.file('manifest.json',JSON.stringify({format:'travel-record-backup',version:1,createdAt:new Date().toISOString(),media:mediaMeta},null,2));
- download('旅遊紀錄備份.zip',await zip.generateAsync({type:'blob'}));toast('已匯出備份');}
-async function importBackup(file){if(typeof JSZip==='undefined')return toast('備份元件尚未載入，請連網後再試');
- try{const zip=await JSZip.loadAsync(file);const dataFile=zip.file('data.json');if(!dataFile)throw new Error('找不到 data.json');
+ download(t('backupFile'),await zip.generateAsync({type:'blob'}));toast(t('exportedBackup'));}
+async function importBackup(file){if(typeof JSZip==='undefined')return toast(t('backupNotLoaded'));
+ try{const zip=await JSZip.loadAsync(file);const dataFile=zip.file('data.json');if(!dataFile)throw new Error(t('noDataJson'));
   const data=JSON.parse(await dataFile.async('string'));const manifest=zip.file('manifest.json')?JSON.parse(await zip.file('manifest.json').async('string')):null;
-  if(!confirm(`還原預覽：${data.trips?.length||0} 趟行程、${data.expenses?.length||0} 筆花費、${data.media?.length||0} 張媒體，格式版本 ${data.version||manifest?.version||'?'}。\n還原會取代目前資料，確定嗎？`))return;
+  if(!confirm(t('restorePreview',{trips:data.trips?.length||0,expenses:data.expenses?.length||0,media:data.media?.length||0,ver:data.version||manifest?.version||'?'})))return;
   const media=[];for(const m of data.media||[]){const meta=manifest?.media?.find(x=>x.id===m.id);const f=meta?zip.file(meta.path):Object.values(zip.files).find(x=>x.name.startsWith('media/'+m.id+'.'));
    let dataUrl=m.dataUrl||null;if(f){const blob=await f.async('blob');dataUrl=await fileToDataURL(new File([blob],'media',{type:blob.type||'image/jpeg'}));}
    if(dataUrl)media.push({...m,dataUrl});}
-  state={trips:data.trips||[],expenses:data.expenses||[],media,pending:data.pending||[],settings:Object.assign({theme:'minimal',globeSpeed:1,tripView:'yearCards'},data.settings)};
-  await saveState();applyTheme(settings().theme);render();toast('已還原備份');
- }catch(e){toast('還原失敗：'+e.message,4000);}}
+  state={trips:data.trips||[],expenses:data.expenses||[],media,pending:data.pending||[],settings:Object.assign({theme:'minimal',globeSpeed:1,tripView:'yearCards',lang:'zh'},data.settings)};
+  await saveState();applyTheme(settings().theme);render();toast(t('restoredBackup'));
+ }catch(e){toast(t('restoreFailed',{msg:e.message}),4000);}}
 
 /* ---------- 導覽與啟動 ---------- */
 function go(p){page=p;currentTripId=null;render();}
@@ -308,8 +436,9 @@ function render(){$$('#tabbar button').forEach(b=>b.classList.toggle('active',b.
  else if(page==='stats')renderStats();
  else renderTheme();window.scrollTo(0,0);}
 $$('#tabbar button').forEach(b=>b.onclick=()=>go(b.dataset.page));
-$('#btn-search').onclick=()=>{modal(`<h2>搜尋</h2><input id="q" placeholder="搜行程、國家、城市、備註" value="${esc(searchQuery)}"><div class="row"><button class="btn primary" id="q-go">搜尋行程</button><button class="btn" id="q-clear">清除</button></div>`);
+const langBtn=$('#btn-lang');if(langBtn)langBtn.onclick=()=>setLang(lang()==='en'?'zh':'en');
+$('#btn-search').onclick=()=>{modal(`<h2>${t('search')}</h2><input id="q" placeholder="${t('searchPlaceholder')}" value="${esc(searchQuery)}"><div class="row"><button class="btn primary" id="q-go">${t('searchTrips')}</button><button class="btn" id="q-clear">${t('clear')}</button></div>`);
  $('#q-go').onclick=()=>{searchQuery=$('#q').value;closeModal();go('trips');};
  $('#q-clear').onclick=()=>{searchQuery='';closeModal();render();};};
-(async()=>{await loadState();document.body.dataset.theme=settings().theme||'minimal';render();
+(async()=>{await loadState();document.body.dataset.theme=settings().theme||'minimal';applyStaticLang();render();
  if('serviceWorker' in navigator){try{await navigator.serviceWorker.register('sw.js');}catch(e){console.warn(e);}}})();
