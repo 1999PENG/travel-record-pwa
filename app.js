@@ -53,7 +53,7 @@ async function globeTexture(){const th=THEMES[settings().theme];const W=4096,H=2
 function latLngToVec3(lat,lng,r){const phi=(90-lat)*Math.PI/180,theta=(lng+180)*Math.PI/180;return new THREE.Vector3(-r*Math.sin(phi)*Math.cos(theta),r*Math.cos(phi),r*Math.sin(phi)*Math.sin(theta));}
 async function initGlobe(){const wrap=$('#globe-wrap');if(!wrap||typeof THREE==='undefined')return;
  if(globe){globe.dispose();}
- const size=wrap.clientWidth||340;const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,3));renderer.setSize(size,size);wrap.prepend(renderer.domElement);
+ const size=wrap.clientWidth||340;const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.setSize(size,size);wrap.prepend(renderer.domElement);
  const scene=new THREE.Scene();const camera=new THREE.PerspectiveCamera(42,1,.1,100);let camDist=3.1,targetDist=3.1;camera.position.z=camDist;
  const group=new THREE.Group();scene.add(group);
  const sphere=new THREE.Mesh(new THREE.SphereGeometry(1,96,64),new THREE.MeshStandardMaterial({roughness:.95,metalness:0}));group.add(sphere);
@@ -62,12 +62,13 @@ async function initGlobe(){const wrap=$('#globe-wrap');if(!wrap||typeof THREE===
  const th=THEMES[settings().theme];
  for(const v of filteredVisits()){if(v.lat==null)continue;const dot=new THREE.Mesh(new THREE.SphereGeometry(.012,12,12),new THREE.MeshBasicMaterial({color:th.city}));dot.position.copy(latLngToVec3(v.lat,v.lng,1.005));group.add(dot);}
  let rotY=-2.2,rotX=.35,targetRotY=null,targetRotX=null,dragging=false,lastInteract=0,px0=0,py0=0,pinch0=0,raf=0,alive=true;
- const el=renderer.domElement;
- el.addEventListener('pointerdown',e=>{dragging=true;px0=e.clientX;py0=e.clientY;el.setPointerCapture(e.pointerId);lastInteract=Date.now();});
- el.addEventListener('pointermove',e=>{if(!dragging)return;rotY+=(e.clientX-px0)*.005;rotX=Math.max(-1.2,Math.min(1.2,rotX+(e.clientY-py0)*.005));px0=e.clientX;py0=e.clientY;lastInteract=Date.now();targetRotY=null;});
- el.addEventListener('pointerup',()=>{dragging=false;lastInteract=Date.now();});
- el.addEventListener('touchmove',e=>{if(e.touches.length===2){e.preventDefault();const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(pinch0)targetDist=Math.max(1.6,Math.min(4.2,targetDist*pinch0/d));pinch0=d;lastInteract=Date.now();}},{passive:false});
- el.addEventListener('touchend',()=>pinch0=0);
+ const el=renderer.domElement;const pointers=new Map();
+ el.addEventListener('pointerdown',e=>{e.preventDefault();pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});try{el.setPointerCapture(e.pointerId);}catch(_){} dragging=pointers.size===1;px0=e.clientX;py0=e.clientY;pinch0=0;lastInteract=Date.now();});
+ el.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;e.preventDefault();pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pointers.size===2){const[a,b]=[...pointers.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch0>0&&d>0)targetDist=Math.max(1.6,Math.min(4.2,targetDist*pinch0/d));pinch0=d;dragging=false;lastInteract=Date.now();return;}
+  if(!dragging)return;const dx=e.clientX-px0,dy=e.clientY-py0;if(Math.abs(dx)>80||Math.abs(dy)>80){px0=e.clientX;py0=e.clientY;return;}rotY+=dx*.005*(settings().globeSpeed||1);rotX=Math.max(-1.2,Math.min(1.2,rotX+dy*.005));px0=e.clientX;py0=e.clientY;lastInteract=Date.now();targetRotY=null;});
+ const endPointer=e=>{pointers.delete(e.pointerId);pinch0=0;dragging=false;if(pointers.size===1){const[a]=[...pointers.values()];px0=a.x;py0=a.y;dragging=true;}lastInteract=Date.now();};
+ el.addEventListener('pointerup',endPointer);el.addEventListener('pointercancel',endPointer);
  el.addEventListener('wheel',e=>{e.preventDefault();targetDist=Math.max(1.6,Math.min(4.2,targetDist*(e.deltaY>0?1.1:.9)));lastInteract=Date.now();},{passive:false});
  function tick(){if(!alive)return;raf=requestAnimationFrame(tick);
   if(targetRotY!=null){let diff=targetRotY-rotY;diff=Math.atan2(Math.sin(diff),Math.cos(diff));rotY+=diff*.06;rotX+=(targetRotX-rotX)*.06;if(Math.abs(diff)<.002)targetRotY=null;}
