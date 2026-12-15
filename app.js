@@ -61,7 +61,7 @@ async function initGlobe(){const wrap=$('#globe-wrap');if(!wrap||typeof THREE===
  scene.add(new THREE.AmbientLight(0xffffff,.85));const sun=new THREE.DirectionalLight(0xffffff,1.6);sun.position.set(3,1.5,2.5);scene.add(sun);
  const th=THEMES[settings().theme];
  for(const v of filteredVisits()){if(v.lat==null)continue;const dot=new THREE.Mesh(new THREE.SphereGeometry(.012,12,12),new THREE.MeshBasicMaterial({color:th.city}));dot.position.copy(latLngToVec3(v.lat,v.lng,1.005));group.add(dot);}
- let rotY=-2.2,rotX=.35,targetRotY=null,targetRotX=null,dragging=false,lastInteract=0,px0=0,py0=0,pinch0=0,raf=0,alive=true;
+ let rotY=(-90-121)*Math.PI/180,rotX=23.7*Math.PI/180,targetRotY=null,targetRotX=null,dragging=false,lastInteract=0,px0=0,py0=0,pinch0=0,raf=0,alive=true;
  const el=renderer.domElement;const pointers=new Map();
  el.addEventListener('pointerdown',e=>{e.preventDefault();pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});try{el.setPointerCapture(e.pointerId);}catch(_){} dragging=pointers.size===1;px0=e.clientX;py0=e.clientY;pinch0=0;lastInteract=Date.now();});
  el.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;e.preventDefault();pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -76,7 +76,7 @@ async function initGlobe(){const wrap=$('#globe-wrap');if(!wrap||typeof THREE===
   camDist+=(targetDist-camDist)*.08;camera.position.z=camDist;group.rotation.set(rotX,rotY,0);renderer.render(scene,camera);}
  tick();
  globe={dispose(){alive=false;cancelAnimationFrame(raf);renderer.dispose();el.remove();},
-  focus(lat,lng,dist){targetRotY=-((lng+180)*Math.PI/180)+Math.PI/2+Math.PI;targetRotX=Math.max(-1.1,Math.min(1.1,lat*Math.PI/180*.8));if(dist)targetDist=dist;lastInteract=Date.now();},
+  focus(lat,lng,dist){targetRotY=(-90-lng)*Math.PI/180;targetRotX=Math.max(-1.1,Math.min(1.1,lat*Math.PI/180));if(dist)targetDist=dist;lastInteract=Date.now();},
   zoom(f){targetDist=Math.max(1.6,Math.min(4.2,targetDist*f));lastInteract=Date.now();},
   reset(){this.focus(23.7,121,3.1);}};}
 
