@@ -36,7 +36,7 @@ tabItinerary:'行程',tabExpenses:'花費',tabMedia:'照片（{n}）',tabNotes:'
 itinItem:'每日行程項目',date:'日期',title:'標題',notes:'備註',
 uploaded:'已上傳',
 expense:'花費',item:'項目',amount:'金額',currency:'幣別',category:'分類',
-twdActualOpt:'實際台幣金額（選填，優先）',fxOpt:'固定匯率（選填）',manual:'手動',fxFrankfurter:'Frankfurter 每日參考匯率',addedExpense:'已新增花費',
+twdActualOpt:'實際台幣金額（選填，優先）',fxOpt:'固定匯率（選填）',manual:'手動',fxFrankfurter:'Frankfurter 每日參考匯率',addedExpense:'已新增花費',editExpense:'編輯花費',savedExpense:'已儲存花費',cityPlaceholder:'選擇或輸入城市',
 uploadNewPhoto:'上傳新照片',removeCover:'移除封面（回到預設）',currentCover:'目前封面',noTripPhotos:'這趟行程還沒有照片，先上傳一張。',removedCover:'已移除封面',
 coverCrop:'封面裁切',cropHint:'拖曳移動焦點，雙指捏合縮放（桌面滾輪）。',coverWall43:'封面牆 4:3',tripCard21:'行程卡片 2:1',
 saveCover:'儲存封面',resetCenter:'重置置中',updatedCover:'已更新封面照片',
@@ -93,7 +93,7 @@ tabItinerary:'Itinerary',tabExpenses:'Expenses',tabMedia:'Photos ({n})',tabNotes
 itinItem:'Daily itinerary item',date:'Date',title:'Title',notes:'Notes',
 uploaded:'Uploaded',
 expense:'Expense',item:'Item',amount:'Amount',currency:'Currency',category:'Category',
-twdActualOpt:'Actual TWD amount (optional, takes priority)',fxOpt:'Fixed exchange rate (optional)',manual:'Manual',fxFrankfurter:'Frankfurter daily reference rate',addedExpense:'Expense added',
+twdActualOpt:'Actual TWD amount (optional, takes priority)',fxOpt:'Fixed exchange rate (optional)',manual:'Manual',fxFrankfurter:'Frankfurter daily reference rate',addedExpense:'Expense added',editExpense:'Edit expense',savedExpense:'Expense saved',cityPlaceholder:'Select or type a city',
 uploadNewPhoto:'Upload new photo',removeCover:'Remove cover (back to default)',currentCover:'Current cover',noTripPhotos:'No photos for this trip yet. Upload one first.',removedCover:'Cover removed',
 coverCrop:'Cover crop',cropHint:'Drag to move the focal point; pinch to zoom (scroll wheel on desktop).',coverWall43:'Cover wall 4:3',tripCard21:'Trip card 2:1',
 saveCover:'Save cover',resetCenter:'Reset to center',updatedCover:'Cover photo updated',
@@ -165,6 +165,8 @@ function applyTheme(name,announce){settings().theme=name;document.body.dataset.t
 const tripById=id=>state.trips.find(t=>t.id===id);
 const tripExpenses=id=>state.expenses.filter(e=>e.tripId===id);
 const tripMedia=id=>state.media.filter(m=>m.tripId===id);
+const tripCities=id=>[...new Set(((tripById(id)||{}).destinations||[]).map(d=>d.cityName).filter(Boolean))];
+const expenseCity=e=>String(e.city||e.cityName||'').trim();
 function visits(){const out=[];for(const t of state.trips)for(const d of (t.destinations||[]))out.push({...d,tripId:t.id,startDate:t.startDate,endDate:t.endDate});return out;}
 function tripDays(t){if(!t.startDate||!t.endDate)return 0;return Math.max(0,Math.round((new Date(t.endDate)-new Date(t.startDate))/864e5)+1);}
 function years(){const s=new Set();for(const t of state.trips)if(t.startDate)s.add(t.startDate.slice(0,4));return [...s].sort().reverse();}
@@ -273,7 +275,7 @@ function tripForm(tr){const isNew=!tr;tr=tr||{title:'',startDate:'',endDate:'',s
 function renderTripDetail(tr){const c=coverOf(tr);const ex=tripExpenses(tr.id);const byCur={};for(const e of ex)byCur[e.currency]=(byCur[e.currency]||0)+e.amount;const twd=ex.reduce((s,e)=>s+(e.twdAmount||(e.fxRate?e.amount*e.fxRate:0)),0);
  let tab='';
  if(detailTab==='itinerary'){tab=`<div class="row"><button class="btn" id="add-itin">${t('addItin')}</button></div>${(tr.itinerary||[]).map((i,idx)=>`<div class="card"><b>${esc(i.date||'')}</b> ${esc(i.title)}<div class="muted">${esc(i.notes||'')}</div><button class="chip" data-del-itin="${idx}">${t('delete')}</button></div>`).join('')||`<p class="muted">${t('noItin')}</p>`}`;}
- else if(detailTab==='expenses'){tab=`<div class="row"><button class="btn primary" id="add-exp">${t('addExpense')}</button></div><table><tr><th>${t('thDate')}</th><th>${t('thItem')}</th><th>${t('thCategory')}</th><th>${t('thAmount')}</th><th></th></tr>${ex.sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(e=>`<tr><td>${e.date||''}</td><td>${esc(e.title)}<div class="muted">${esc(e.notes||'')}</div></td><td>${esc(catName(e.category))}</td><td>${fmtMoney(e.amount,e.currency)}${e.fxRate?`<div class="muted">${t('twdApprox',{n:num(e.amount*e.fxRate)})}</div>`:''}</td><td><button class="chip" data-del-exp="${e.id}">${t('delete')}</button></td></tr>`).join('')}</table>`;}
+ else if(detailTab==='expenses'){tab=`<div class="row"><button class="btn primary" id="add-exp">${t('addExpense')}</button></div><table><tr><th>${t('thDate')}</th><th>${t('thItem')}</th><th>${t('thCategory')}</th><th>${t('thAmount')}</th><th></th></tr>${ex.sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(e=>`<tr><td>${e.date||''}</td><td>${esc(e.title)}<div class="muted">${[expenseCity(e),e.notes].filter(Boolean).map(esc).join(' · ')}</div></td><td>${esc(catName(e.category))}</td><td>${fmtMoney(e.amount,e.currency)}${e.fxRate?`<div class="muted">${t('twdApprox',{n:num(e.amount*e.fxRate)})}</div>`:''}</td><td><button class="chip" data-edit-exp="${e.id}">${t('edit')}</button> <button class="chip" data-del-exp="${e.id}">${t('delete')}</button></td></tr>`).join('')}</table>`;}
  else if(detailTab==='media'){tab=`<div class="row"><label class="btn primary">${t('uploadMedia')}<input type="file" id="media-up" accept="image/*" multiple hidden></label></div><div class="media-grid" style="margin-top:12px">${tripMedia(tr.id).map(m=>`<figure><img src="${m.dataUrl}" data-view-media="${m.id}" style="cursor:pointer" alt=""><figcaption>${esc(kindName(m.kind))} · ${esc(m.caption||'')}</figcaption></figure>`).join('')||`<p class="muted">${t('noPhotos')}</p>`}</div>`;}
  else tab=`<div class="card"><h3>${t('summaryH')}</h3><p>${esc(tr.summary||'')}</p><h3>${t('notesH')}</h3><p style="white-space:pre-wrap">${esc(tr.notes||'')}</p></div>`;
  $('#app').innerHTML=`<button class="chip" id="back">${t('backTrips')}</button>
@@ -289,17 +291,20 @@ function renderTripDetail(tr){const c=coverOf(tr);const ex=tripExpenses(tr.id);c
  const ai=$('#add-itin');if(ai)ai.onclick=()=>{modal(`<h2>${t('itinItem')}</h2><label>${t('date')}</label><input id="i-date" type="date"><label>${t('title')}</label><input id="i-title"><label>${t('notes')}</label><textarea id="i-notes" rows="2"></textarea><div class="row"><button class="btn primary" id="i-save">${t('save')}</button><button class="btn" onclick="closeModal()">${t('cancel')}</button></div>`);$('#i-save').onclick=()=>{tr.itinerary=tr.itinerary||[];tr.itinerary.push({date:$('#i-date').value,title:$('#i-title').value,notes:$('#i-notes').value});saveState();closeModal();render();};};
  $$('#app [data-del-itin]').forEach(b=>b.onclick=()=>{tr.itinerary.splice(+b.dataset.delItin,1);saveState();render();});
  const ae=$('#add-exp');if(ae)ae.onclick=()=>expenseForm(tr.id);
+ $$('#app [data-edit-exp]').forEach(b=>b.onclick=()=>{const e=state.expenses.find(x=>x.id===b.dataset.editExp);if(e)expenseForm(e.tripId,e,e);});
  $$('#app [data-del-exp]').forEach(b=>b.onclick=()=>{state.expenses=state.expenses.filter(e=>e.id!==b.dataset.delExp);saveState();render();});
  $$('#app [data-view-media]').forEach(img=>img.onclick=()=>openMediaViewer(img.dataset.viewMedia));
  const mu=$('#media-up');if(mu)mu.onchange=async()=>{for(const f of mu.files){state.media.push({id:uid(),tripId:tr.id,kind:'照片',caption:f.name,dataUrl:await fileToDataURL(f)});}saveState();render();toast(t('uploaded'));};}
-function expenseForm(tripId,preset={}){modal(`<h2>${t('addExpense').replace('＋ ','').replace('+ ','')}</h2><label>${t('item')}</label><input id="e-title" value="${esc(preset.title||'')}"><label>${t('date')}</label><input id="e-date" type="date" value="${preset.date||''}">
- <div class="row"><div style="flex:1"><label>${t('amount')}</label><input id="e-amount" type="number" step="any" value="${preset.amount??''}"></div><div style="width:120px"><label>${t('currency')}</label><input id="e-cur" value="${preset.currency||'JPY'}"></div></div>
- <label>${t('category')}</label><select id="e-cat">${CATEGORIES.map(c=>`<option value="${c}" ${preset.category===c?'selected':''}>${catName(c)}</option>`).join('')}</select>
- <div class="row"><div style="flex:1"><label>${t('twdActualOpt')}</label><input id="e-twd" type="number" step="any"></div><div style="flex:1"><label>${t('fxOpt')}</label><input id="e-fx" type="number" step="any"></div></div>
- <label>${t('notes')}</label><input id="e-notes"><div class="row"><button class="btn primary" id="e-save">${t('save')}</button><button class="btn" onclick="closeModal()">${t('cancel')}</button></div>`);
- $('#e-save').onclick=async()=>{const e={id:uid(),tripId,title:$('#e-title').value||t('expense'),date:$('#e-date').value||null,amount:parseFloat($('#e-amount').value)||0,currency:$('#e-cur').value.toUpperCase()||'TWD',category:$('#e-cat').value,twdAmount:parseFloat($('#e-twd').value)||null,fxRate:parseFloat($('#e-fx').value)||null,fxSource:$('#e-fx').value?t('manual'):'' ,notes:$('#e-notes').value};
-  if(!e.twdAmount&&!e.fxRate&&e.currency!=='TWD'&&e.date){try{const r=await (await fetch(`https://api.frankfurter.dev/v2/rate/${e.currency}/TWD?date=${e.date}`)).json();if(r.rate){e.fxRate=r.rate;e.fxDate=r.date||e.date;e.fxSource=t('fxFrankfurter');}}catch(_){}}
-  state.expenses.push(e);saveState();closeModal();render();toast(t('addedExpense'));};}
+function expenseForm(tripId,preset={},existing=null){const isEdit=!!existing;
+ modal(`<h2>${isEdit?t('editExpense'):t('addExpense').replace('＋ ','').replace('+ ','')}</h2><label>${t('item')}</label><input id="e-title" value="${esc(preset.title||'')}"><label>${t('date')}</label><input id="e-date" type="date" value="${preset.date||''}">
+ <div class="row"><div style="flex:1"><label>${t('amount')}</label><input id="e-amount" type="number" step="any" value="${preset.amount??''}"></div><div style="width:120px"><label>${t('currency')}</label><input id="e-cur" value="${esc(preset.currency||'JPY')}"></div></div>
+ <div class="row"><div style="flex:1"><label>${t('category')}</label><select id="e-cat">${CATEGORIES.map(c=>`<option value="${c}" ${preset.category===c?'selected':''}>${catName(c)}</option>`).join('')}</select></div><div style="flex:1"><label>${t('city')}</label><input id="e-city" list="e-city-list" value="${esc(expenseCity(preset))}" placeholder="${t('cityPlaceholder')}"><datalist id="e-city-list">${tripCities(tripId).map(c=>`<option value="${esc(c)}">`).join('')}</datalist></div></div>
+ <div class="row"><div style="flex:1"><label>${t('twdActualOpt')}</label><input id="e-twd" type="number" step="any" value="${preset.twdAmount??''}"></div><div style="flex:1"><label>${t('fxOpt')}</label><input id="e-fx" type="number" step="any" value="${preset.fxRate??''}"></div></div>
+ <label>${t('notes')}</label><input id="e-notes" value="${esc(preset.notes||'')}"><div class="row"><button class="btn primary" id="e-save">${t('save')}</button><button class="btn" onclick="closeModal()">${t('cancel')}</button></div>`);
+ $('#e-save').onclick=async()=>{const vals={tripId,title:$('#e-title').value||t('expense'),date:$('#e-date').value||null,amount:parseFloat($('#e-amount').value)||0,currency:$('#e-cur').value.toUpperCase()||'TWD',category:$('#e-cat').value,city:$('#e-city').value.trim(),twdAmount:parseFloat($('#e-twd').value)||null,fxRate:parseFloat($('#e-fx').value)||null,fxSource:$('#e-fx').value?t('manual'):(preset.fxSource||''),fxDate:preset.fxDate||null,notes:$('#e-notes').value};
+  if(!vals.twdAmount&&!vals.fxRate&&vals.currency!=='TWD'&&vals.date){try{const r=await (await fetch(`https://api.frankfurter.dev/v2/rate/${vals.currency}/TWD?date=${vals.date}`)).json();if(r.rate){vals.fxRate=r.rate;vals.fxDate=r.date||vals.date;vals.fxSource=t('fxFrankfurter');}}catch(_){}}
+  if(isEdit)Object.assign(existing,vals);else state.expenses.push({id:uid(),...vals});
+  saveState();closeModal();render();toast(isEdit?t('savedExpense'):t('addedExpense'));};}
 
 /* ---------- 封面編輯與裁切（拖曳＋手勢縮放，無滑桿） ---------- */
 function coverEditor(tr){const media=tripMedia(tr.id);
@@ -375,18 +380,19 @@ function renderPending(){const list=state.pending;
 function confirmPending(p){modal(`<h2>${t('confirmTitle')}</h2>${p.dataUrl?`<img src="${p.dataUrl}" style="width:100%;max-height:320px;object-fit:contain;border-radius:12px" alt="">`:''}
  ${suggestionText(p)?`<p>${t('suggestInto',{s:esc(suggestionText(p))})}</p>`:`<p class="muted">${t('tbcManual')}</p>`}
  <label>${t('name')}</label><input id="p-title" value="${esc(p.title||'')}">
- <div class="row"><div style="flex:1"><label>${t('country')}</label><input id="p-country" list="country-list" value="${esc(p.countryName||'')}"><datalist id="country-list">${COUNTRIES.map(c=>`<option value="${c[0]}">`).join('')}</datalist></div><div style="flex:1"><label>${t('city')}</label><input id="p-city" value="${esc(p.cityName||'')}"></div></div>
+ <div class="row"><div style="flex:1"><label>${t('country')}</label><input id="p-country" list="country-list" value="${esc(p.countryName||'')}"><datalist id="country-list">${COUNTRIES.map(c=>`<option value="${c[0]}">`).join('')}</datalist></div><div style="flex:1"><label>${t('city')}</label><input id="p-city" list="p-city-list" value="${esc(p.cityName||'')}" placeholder="${t('cityPlaceholder')}"><datalist id="p-city-list">${tripCities(p.suggestedTripId).map(c=>`<option value="${esc(c)}">`).join('')}</datalist></div></div>
  <label>${t('date')}</label><input id="p-date" type="date" value="${p.date||''}">
  ${p.kind==='照片'?'':`<div class="row"><div style="flex:1"><label>${t('amountOpt')}</label><input id="p-amount" type="number" step="any" value="${p.amount??''}"></div><div style="width:120px"><label>${t('currency')}</label><input id="p-cur" value="${p.currency||'JPY'}"></div></div><label>${t('category')}</label><select id="p-cat">${CATEGORIES.map(c=>`<option value="${c}" ${p.category===c?'selected':''}>${catName(c)}</option>`).join('')}</select>`}
  <label>${t('intoTrip')}</label><select id="p-trip"><option value="">${t('pleaseSelect')}</option>${state.trips.map(t=>`<option value="${t.id}" ${p.suggestedTripId===t.id?'selected':''}>${esc(t.title)}</option>`).join('')}<option value="__new">${t('createNewTrip')}</option></select>
  <div class="row"><button class="btn primary" id="p-save">${t('confirmInto')}</button><button class="btn" onclick="closeModal()">${t('later')}</button></div>`);
+ $('#p-trip').onchange=()=>{$('#p-city-list').innerHTML=tripCities($('#p-trip').value).map(c=>`<option value="${esc(c)}">`).join('');};
  $('#p-save').onclick=async()=>{let tripId=$('#p-trip').value;if(!tripId)return toast(t('selectTripFirst'));
   const countryName=$('#p-country').value.trim(),cityName=$('#p-city').value.trim(),info=countryInfo(countryName);
-  if(tripId==='__new'){const t={id:uid(),title:$('#p-title').value||(countryName+cityName),startDate:$('#p-date').value||null,endDate:$('#p-date').value||null,status:'confirmed',summary:'',notes:'',coverMediaId:null,coverCrop:{x:50,y:50,scale:1},itinerary:[],destinations:countryName?[{countryName,countryCode:info?info[2]:'',cityName,lat:p.lat??(info?info[3]:null),lng:p.lng??(info?info[4]:null)}]:[]};state.trips.push(t);tripId=t.id;}
-  const t=tripById(tripId);
-  if(countryName&&!(t.destinations||[]).some(d=>d.countryName===countryName&&d.cityName===cityName)){t.destinations=t.destinations||[];t.destinations.push({countryName,countryCode:info?info[2]:'',cityName,lat:p.lat??(info?info[3]:null),lng:p.lng??(info?info[4]:null)});}
+  if(tripId==='__new'){const nt={id:uid(),title:$('#p-title').value||(countryName+cityName),startDate:$('#p-date').value||null,endDate:$('#p-date').value||null,status:'confirmed',summary:'',notes:'',coverMediaId:null,coverCrop:{x:50,y:50,scale:1},itinerary:[],destinations:countryName?[{countryName,countryCode:info?info[2]:'',cityName,lat:p.lat??(info?info[3]:null),lng:p.lng??(info?info[4]:null)}]:[]};state.trips.push(nt);tripId=nt.id;}
+  const tr=tripById(tripId);
+  if(countryName&&!(tr.destinations||[]).some(d=>d.countryName===countryName&&d.cityName===cityName)){tr.destinations=tr.destinations||[];tr.destinations.push({countryName,countryCode:info?info[2]:'',cityName,lat:p.lat??(info?info[3]:null),lng:p.lng??(info?info[4]:null)});}
   if(p.dataUrl)state.media.push({id:uid(),tripId,kind:p.kind,caption:$('#p-title').value,dataUrl:p.dataUrl});
-  if(p.kind!=='照片'){const amount=parseFloat($('#p-amount').value);if(!isNaN(amount)){const e={id:uid(),tripId,title:$('#p-title').value||kindName(p.kind),date:$('#p-date').value||null,amount,currency:$('#p-cur').value.toUpperCase()||'JPY',category:$('#p-cat').value,notes:cityName?countryName+' '+cityName:''};
+  if(p.kind!=='照片'){const amount=parseFloat($('#p-amount').value);if(!isNaN(amount)){const e={id:uid(),tripId,title:$('#p-title').value||kindName(p.kind),date:$('#p-date').value||null,amount,currency:$('#p-cur').value.toUpperCase()||'JPY',category:$('#p-cat').value,city:cityName,notes:''};
    if(e.currency!=='TWD'&&e.date){try{const r=await (await fetch(`https://api.frankfurter.dev/v2/rate/${e.currency}/TWD?date=${e.date}`)).json();if(r.rate){e.fxRate=r.rate;e.fxDate=r.date||e.date;e.fxSource=t('fxFrankfurter');}}catch(_){}}
    state.expenses.push(e);}}
   state.pending=state.pending.filter(x=>x.id!==p.id);saveState();closeModal();render();toast(t('confirmedInto'));};}
@@ -399,12 +405,17 @@ const expenseYear=e=>(e.date||tripById(e.tripId)?.startDate||'').slice(0,4);
 function expensePlace(e){const tr=tripById(e.tripId);const dests=(tr&&tr.destinations)||[];const text=((e.title||'')+' '+(e.notes||'')).toLowerCase();
  const countries=[...new Set(dests.map(d=>d.countryName).filter(Boolean))];
  const matchedCountries=countries.filter(c=>text.includes(c.toLowerCase())||(countryInfo(c)&&text.includes(countryInfo(c)[1].toLowerCase())));
+ const cityField=expenseCity(e);
+ if(cityField){const dest=dests.find(d=>d.cityName===cityField);
+  const country=dest?dest.countryName:(countries.length===1?countries[0]:(matchedCountries.length===1?matchedCountries[0]:'__unassigned__'));
+  return{country,cityKey:country==='__unassigned__'?'__unassigned__/'+cityField:country+'/'+cityField};}
  const country=countries.length===1?countries[0]:(matchedCountries.length===1?matchedCountries[0]:'__unassigned__');
  const cityDests=dests.filter(d=>d.cityName&&(country==='__unassigned__'||d.countryName===country));
  const cities=[...new Map(cityDests.map(d=>[d.countryName+'/'+d.cityName,d])).values()];
  const matchedCities=cities.filter(d=>text.includes(d.cityName.toLowerCase()));
  const city=cities.length===1?cities[0]:(matchedCities.length===1?matchedCities[0]:null);
  return{country,cityKey:city?city.countryName+'/'+city.cityName:'__unassigned__'};}
+
 function scopeOptions(type){
  if(type==='trip')return state.trips.map(tr=>({value:tr.id,label:tr.title}));
  if(type==='year')return [...new Set([...years(),...state.expenses.map(expenseYear).filter(Boolean)])].sort().reverse().map(y=>({value:y,label:y}));
@@ -412,6 +423,9 @@ function scopeOptions(type){
   if(state.expenses.some(e=>expensePlace(e).country==='__unassigned__'))names.push('__unassigned__');
   return names.map(c=>({value:c,label:c==='__unassigned__'?t('unassignedPlace'):countryDisplay(c)}));}
  if(type==='city'){const map=new Map();for(const v of visits())if(v.cityName)map.set(v.countryName+'/'+v.cityName,{value:v.countryName+'/'+v.cityName,label:v.cityName+'（'+countryDisplay(v.countryName)+'）'});
+  for(const e of state.expenses){const key=expensePlace(e).cityKey;if(key==='__unassigned__'||map.has(key))continue;
+   const slash=key.indexOf('/');const ctry=key.slice(0,slash),city=key.slice(slash+1);
+   map.set(key,{value:key,label:city+'（'+(ctry==='__unassigned__'?t('unassignedPlace'):countryDisplay(ctry))+'）'});}
   if(state.expenses.some(e=>expensePlace(e).cityKey==='__unassigned__'))map.set('__unassigned__',{value:'__unassigned__',label:t('unassignedPlace')});
   return [...map.values()];}
  return[];}
@@ -449,7 +463,7 @@ function renderStats(){let body='';
   </div>
   <h3>${t('categoryPie')}</h3>${pie}<p class="muted">${t('drillHint')}</p>${ranking}</div>
   ${statsDrillCategory?`<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${t('drillTitle',{cat:catName(statsDrillCategory),n:drill.length})}</h3><button class="chip" id="drill-clear">${t('clearDrill')}</button></div>
-   ${drill.map(e=>`<button class="country-row" data-open-exp="${e.id}"><span>${esc(e.title)}<span class="muted">　${e.date||''}${e.notes?' · '+esc(e.notes):''}</span></span><span>${fmtMoney(e.amount,e.currency)}</span></button>`).join('')||`<p class="muted">${t('noScopeExpenses')}</p>`}</div>`:''}
+   ${drill.map(e=>`<button class="country-row" data-open-exp="${e.id}"><span>${esc(e.title)}<span class="muted">　${e.date||''}${expenseCity(e)?' · '+esc(expenseCity(e)):''}${e.notes?' · '+esc(e.notes):''}</span></span><span>${fmtMoney(e.amount,e.currency)}</span></button>`).join('')||`<p class="muted">${t('noScopeExpenses')}</p>`}</div>`:''}
   <div class="card"><h3>${t('byCurrency')}</h3>${Object.entries(byCur).map(([c,v])=>`<p>${fmtMoney(v,c)}</p>`).join('')||`<p class="muted">${t('noExpenses')}</p>`}<p><b>${t('twdTotal',{n:num(twd)})}</b>${missing?t('fxMissing',{n:missing}):''}</p></div>`;}
  else{body=years().map(y=>{const ts=state.trips.filter(tr=>(tr.startDate||'').startsWith(y));const vs=visits().filter(v=>(v.startDate||'').startsWith(y));
   return `<div class="card"><h3>${y}</h3><p>${t('yearLine',{trips:ts.length,days:ts.reduce((sum,tr)=>sum+tripDays(tr),0),countries:new Set(vs.map(v=>v.countryName)).size,cities:new Set(vs.map(v=>v.cityName)).size})}</p>${ts.map(tr=>`<button class="country-row" data-trip="${tr.id}"><span>${esc(tr.title)}</span><span class="muted">${tr.startDate||''}</span></button>`).join('')}</div>`;}).join('')||`<div class="card empty">${t('noYearRecords')}</div>`;}
@@ -465,7 +479,7 @@ function renderStats(){let body='';
  $$('#app [data-open-exp]').forEach(b=>b.onclick=()=>openExpenseDetail(b.dataset.openExp));
  const csv=(name,rows)=>download(name,new Blob(['\ufeff'+rows.map(r=>r.map(x=>`"${String(x??'').replace(/"/g,'""')}"`).join(',')).join('\n')],{type:'text/csv'}));
  $('#csv-trips').onclick=()=>csv(t('csvTripsFile'),[[t('csvTripName'),t('csvStart'),t('csvEnd'),t('csvDays'),t('csvPlacesCol')],...state.trips.map(tr=>[tr.title,tr.startDate,tr.endDate,tripDays(tr),(tr.destinations||[]).map(d=>countryDisplay(d.countryName)+' '+d.cityName).join(lang()==='en'?', ':'、')])]);
- $('#csv-exp').onclick=()=>csv(t('csvExpensesFile'),[[t('csvTrip'),t('thDate'),t('thItem'),t('thCategory'),t('thAmount'),t('currency'),t('csvFx'),t('csvTwd')],...state.expenses.map(e=>[tripById(e.tripId)?.title||'',e.date,e.title,catName(e.category),e.amount,e.currency,e.fxRate||'',e.twdAmount||(e.fxRate?Math.round(e.amount*e.fxRate):'')])]);
+ $('#csv-exp').onclick=()=>csv(t('csvExpensesFile'),[[t('csvTrip'),t('thDate'),t('thItem'),t('city'),t('thCategory'),t('thAmount'),t('currency'),t('csvFx'),t('csvTwd')],...state.expenses.map(e=>[tripById(e.tripId)?.title||'',e.date,e.title,expenseCity(e),catName(e.category),e.amount,e.currency,e.fxRate||'',e.twdAmount||(e.fxRate?Math.round(e.amount*e.fxRate):'')])]);
  $('#csv-places').onclick=()=>{const g={};for(const v of visits()){const k=v.countryName+'/'+v.cityName;g[k]=(g[k]||0)+1;}csv(t('csvPlacesFile'),[[t('country'),t('city'),t('csvVisits')],...Object.entries(g).map(([k,n])=>{const parts=k.split('/');return[countryDisplay(parts[0]),parts.slice(1).join('/'),n];})]);};}
 
 /* ---------- 搜尋加強：進階篩選／收據文字／模糊別名／分組跳檢視 ---------- */
@@ -495,7 +509,7 @@ function expensePasses(e,f){if(f.year!=='all'&&!(e.date||'').startsWith(f.year))
  if(f.min!==''&&e.amount<parseFloat(f.min))return false;if(f.max!==''&&e.amount>parseFloat(f.max))return false;return true;}
 function searchAll(f){const q=f.q||'';
  const trips=state.trips.filter(tr=>textMatches([tr.title,tr.summary,tr.notes,tr.startDate,tr.endDate,...(tr.destinations||[]).flatMap(d=>[d.countryName,countryDisplay(d.countryName),d.cityName])].join(' '),q));
- const expenses=state.expenses.filter(e=>expensePasses(e,f)&&textMatches([e.title,e.notes,e.category,catName(e.category),e.currency,e.date,tripById(e.tripId)?.title].join(' '),q));
+ const expenses=state.expenses.filter(e=>expensePasses(e,f)&&textMatches([e.title,e.notes,expenseCity(e),e.category,catName(e.category),e.currency,e.date,tripById(e.tripId)?.title].join(' '),q));
  const media=state.media.filter(m=>textMatches([m.caption,kindName(m.kind),m.kind,tripById(m.tripId)?.title].join(' '),q));
  const pending=state.pending.filter(p=>textMatches([p.title,p.countryName,p.cityName,p.category,p.date,p.amount!=null?String(p.amount):''].join(' '),q));
  const placeMap=new Map();for(const v of visits()){const key=v.countryName+'/'+(v.cityName||'');if(!placeMap.has(key))placeMap.set(key,{...v,count:0});placeMap.get(key).count++;}
@@ -504,11 +518,12 @@ function searchAll(f){const q=f.q||'';
 function openExpenseDetail(id){const e=state.expenses.find(x=>x.id===id);if(!e)return;const tr=tripById(e.tripId);
  const related=state.media.filter(m=>m.id===e.mediaId||(m.tripId===e.tripId&&m.caption&&textMatches(m.caption,e.title)));
  modal(`<h2>${t('expenseDetail')}</h2><div class="card"><b>${esc(e.title)}</b>
- <p>${fmtMoney(e.amount,e.currency)} · ${esc(catName(e.category))} · ${e.date||t('dateTbd')}</p>
+ <p>${fmtMoney(e.amount,e.currency)} · ${esc(catName(e.category))} · ${e.date||t('dateTbd')}${expenseCity(e)?' · '+esc(expenseCity(e)):''}</p>
  ${e.twdAmount?`<p>${t('twdApprox',{n:num(e.twdAmount)})}</p>`:e.fxRate?`<p>${t('twdApprox',{n:num(e.amount*e.fxRate)})}</p>`:''}
  ${e.notes?`<p class="muted">${esc(e.notes)}</p>`:''}${tr?`<p class="muted">${esc(tr.title)}</p>`:''}</div>
  ${related.length?`<h3>${t('relatedMedia')}</h3><div class="media-grid">${related.map(m=>`<figure><img src="${m.dataUrl}" data-view-media="${m.id}" style="cursor:pointer" alt=""><figcaption>${esc(kindName(m.kind))} · ${esc(m.caption||'')}</figcaption></figure>`).join('')}</div>`:''}
- <div class="row" style="margin-top:14px">${tr?`<button class="btn primary" id="exp-go-trip">${t('viewTrip')}</button>`:''}<button class="btn" onclick="closeModal()">${t('close')}</button></div>`);
+ <div class="row" style="margin-top:14px"><button class="btn" id="exp-edit">${t('editExpense')}</button>${tr?`<button class="btn primary" id="exp-go-trip">${t('viewTrip')}</button>`:''}<button class="btn" onclick="closeModal()">${t('close')}</button></div>`);
+ $('#exp-edit').onclick=()=>expenseForm(e.tripId,e,e);
  $$('#modal-root [data-view-media]').forEach(img=>img.onclick=()=>openMediaViewer(img.dataset.viewMedia));
  const goBtn=$('#exp-go-trip');if(goBtn)goBtn.onclick=()=>{closeModal();currentTripId=e.tripId;detailTab='expenses';page='trips';render();};}
 function openMediaViewer(id){const m=state.media.find(x=>x.id===id);if(!m)return;const siblings=tripMedia(m.tripId);const idx=siblings.findIndex(x=>x.id===id);const tr=tripById(m.tripId);
@@ -537,7 +552,7 @@ function renderSearch(){const f=searchFilters;const r=searchAll(f);
  <div class="row"><button class="btn primary" id="s-go">${t('applySearch')}</button><button class="btn" id="s-clear">${t('clearFilters')}</button></div></div>
  <div class="card"><b>${t('expenseSummary',{n:r.expenses.length,total:totalStr})}</b></div>
  ${group(t('grpTrips'),r.trips,`<div class="grid">${r.trips.map(tripCard).join('')}</div>`)}
- ${group(t('grpExpenses'),r.expenses,r.expenses.map(e=>`<button class="country-row" data-open-exp="${e.id}"><span>${esc(e.title)}<span class="muted">　${e.date||''} · ${esc(catName(e.category))}${e.notes?' · '+esc(e.notes):''}</span></span><span>${fmtMoney(e.amount,e.currency)}</span></button>`).join(''))}
+ ${group(t('grpExpenses'),r.expenses,r.expenses.map(e=>`<button class="country-row" data-open-exp="${e.id}"><span>${esc(e.title)}<span class="muted">　${e.date||''} · ${esc(catName(e.category))}${expenseCity(e)?' · '+esc(expenseCity(e)):''}${e.notes?' · '+esc(e.notes):''}</span></span><span>${fmtMoney(e.amount,e.currency)}</span></button>`).join(''))}
  ${group(t('grpMedia'),r.media,`<div class="media-grid">${r.media.map(m=>`<figure><img src="${m.dataUrl}" data-view-media="${m.id}" style="cursor:pointer" alt=""><figcaption>${esc(kindName(m.kind))} · ${esc(m.caption||'')}</figcaption></figure>`).join('')}</div>`)}
  ${group(t('grpPending'),r.pending,r.pending.map(p=>`<button class="country-row" data-open-pending="${p.id}"><span>${esc(p.title||kindName(p.kind))}<span class="muted">　${p.date||t('dateTbc')} · ${esc(countryDisplay(p.countryName||''))}${p.cityName?' · '+esc(p.cityName):''}</span></span><span>${p.amount!=null?fmtMoney(p.amount,p.currency):''}</span></button>`).join(''))}
  ${group(t('grpPlaces'),r.places,r.places.map((v,i)=>`<button class="country-row" data-open-place="${i}"><span>${esc(countryDisplay(v.countryName))}${v.cityName?' · '+esc(v.cityName):''}</span><span class="muted">${v.count} ${t('timesUnit')}</span></button>`).join(''))}
