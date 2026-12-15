@@ -78,7 +78,7 @@ async function initGlobe(){const wrap=$('#globe-wrap');if(!wrap||typeof THREE===
  globe={dispose(){alive=false;cancelAnimationFrame(raf);renderer.dispose();el.remove();},
   focus(lat,lng,dist){targetRotY=-((lng+180)*Math.PI/180)+Math.PI/2+Math.PI;targetRotX=Math.max(-1.1,Math.min(1.1,lat*Math.PI/180*.8));if(dist)targetDist=dist;lastInteract=Date.now();},
   zoom(f){targetDist=Math.max(1.6,Math.min(4.2,targetDist*f));lastInteract=Date.now();},
-  reset(){targetDist=3.1;targetRotY=null;lastInteract=Date.now();}};}
+  reset(){this.focus(23.7,121,3.1);}};}
 
 function renderFootprint(){const vs=filteredVisits();const countries={};for(const v of vs){(countries[v.countryName]=countries[v.countryName]||{count:0,cities:new Set()});countries[v.countryName].count++;if(v.cityName)countries[v.countryName].cities.add(v.cityName);}
  const cityCount=new Set(vs.map(v=>v.countryName+'/'+v.cityName)).size;const totalDays=state.trips.reduce((s,t)=>s+tripDays(t),0);
