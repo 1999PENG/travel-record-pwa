@@ -103,3 +103,16 @@ input,select,textarea{min-width:0;max-width:100%}
 .search-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
 @media(min-width:700px){.search-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .search-grid>div{min-width:0}
+
+/* 統計圓餅圖：範圍下拉等寬、圓餅固定尺寸，中英切換不跳寬 */
+.scope-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.scope-grid>div{min-width:0}
+.scope-grid select{width:100%;min-width:0}
+.scope-grid select:disabled{opacity:.55}
+.pie-wrap{position:relative;width:min(260px,78vw);aspect-ratio:1;margin:6px auto}
+.pie-svg{width:100%;height:100%;display:block;transform:rotate(0deg)}
+.pie-slice{cursor:pointer}
+.pie-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;pointer-events:none;padding:0 52px}
+.pie-center b{font-size:20px;white-space:nowrap}
+.pie-dot{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:8px;vertical-align:-1px}
+.pie-row.active{border-color:var(--accent);outline:2px solid var(--accent);outline-offset:-2px}

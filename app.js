@@ -49,7 +49,7 @@ confirmTitle:'逐張確認',amountOpt:'金額（不清楚可留空）',intoTrip:
 confirmInto:'確認歸入',later:'稍後再說',selectTripFirst:'請先選擇歸入行程',confirmedInto:'已確認歸入',
 stats:'統計',expenseAnalysis:'花費分析',yearReview:'年度回顧',
 byCurrency:'原幣別總額',noExpenses:'尚無花費。',twdTotal:'台幣換算約 TWD {n}',fxMissing:'（{n} 筆匯率待確認未計）',
-byCategory:'分類（台幣換算）',yearLine:'{trips} 趟行程 · {days} 天 · {countries} 個國家 · {cities} 座城市',noYearRecords:'尚無年度紀錄。',
+byCategory:'分類（台幣換算）',scopeType:'範圍類型',scopeAll:'全部',scopeTrip:'行程',scopeYear:'年份',scopeCountry:'國家',scopeCity:'城市',scopeSelect:'選擇',scopeAllExpenses:'全部花費',categoryPie:'分類圓餅圖',unassignedPlace:'未分',drillHint:'點圓餅扇形或分類列，看該範圍該分類的花費清單。',noScopeExpenses:'這個範圍尚無花費。',clearDrill:'清除下鑽',drillTitle:'{cat}花費（{n} 筆）',pctTbd:'比例待匯率確認',yearLine:'{trips} 趟行程 · {days} 天 · {countries} 個國家 · {cities} 座城市',noYearRecords:'尚無年度紀錄。',
 exportH:'匯出',csvTrips:'CSV 行程清單',csvExpenses:'CSV 花費明細',csvPlaces:'CSV 國家城市統計',
 csvTripsFile:'行程清單.csv',csvExpensesFile:'花費明細.csv',csvPlacesFile:'國家城市統計.csv',
 csvTripName:'名稱',csvStart:'開始',csvEnd:'結束',csvDays:'天數',csvPlacesCol:'國家城市',csvTrip:'行程',csvFx:'匯率',csvTwd:'台幣換算',csvVisits:'造訪次數',
@@ -106,7 +106,7 @@ confirmTitle:'Confirm item',amountOpt:'Amount (leave blank if unclear)',intoTrip
 confirmInto:'Confirm',later:'Later',selectTripFirst:'Please select a trip first',confirmedInto:'Confirmed and added',
 stats:'Stats',expenseAnalysis:'Spending',yearReview:'Year in review',
 byCurrency:'Totals by currency',noExpenses:'No expenses yet.',twdTotal:'≈ TWD {n} total',fxMissing:' ({n} entries excluded: rate to confirm)',
-byCategory:'By category (TWD)',yearLine:'{trips} trips · {days} days · {countries} countries · {cities} cities',noYearRecords:'No yearly records yet.',
+byCategory:'By category (TWD)',scopeType:'Scope type',scopeAll:'All',scopeTrip:'Trip',scopeYear:'Year',scopeCountry:'Country',scopeCity:'City',scopeSelect:'Select',scopeAllExpenses:'All expenses',categoryPie:'Spending by category',unassignedPlace:'Unassigned',drillHint:'Tap a pie slice or category row to list expenses in this scope and category.',noScopeExpenses:'No expenses in this scope yet.',clearDrill:'Clear drill-down',drillTitle:'{cat} expenses ({n})',pctTbd:'Share pending exchange rate',yearLine:'{trips} trips · {days} days · {countries} countries · {cities} cities',noYearRecords:'No yearly records yet.',
 exportH:'Export',csvTrips:'CSV trip list',csvExpenses:'CSV expenses',csvPlaces:'CSV countries & cities',
 csvTripsFile:'trips.csv',csvExpensesFile:'expenses.csv',csvPlacesFile:'countries-cities.csv',
 csvTripName:'Name',csvStart:'Start',csvEnd:'End',csvDays:'Days',csvPlacesCol:'Countries & cities',csvTrip:'Trip',csvFx:'Exchange rate',csvTwd:'TWD equivalent',csvVisits:'Visits',
@@ -391,23 +391,82 @@ function confirmPending(p){modal(`<h2>${t('confirmTitle')}</h2>${p.dataUrl?`<img
    state.expenses.push(e);}}
   state.pending=state.pending.filter(x=>x.id!==p.id);saveState();closeModal();render();toast(t('confirmedInto'));};}
 
-/* ---------- 統計 ---------- */
+/* ---------- 統計：分類圓餅圖＋A 下拉選單選範圍 ---------- */
+const CAT_COLORS={'交通':'#2563eb','住宿':'#7c3aed','餐飲':'#f59e0b','門票活動':'#16a34a','購物':'#e11d48','其他':'#64748b'};
+let statsScope={type:'all',value:''}, statsDrillCategory=null;
+const expenseTwd=e=>e.twdAmount!=null?e.twdAmount:(e.fxRate?e.amount*e.fxRate:(e.currency==='TWD'?e.amount:null));
+const expenseYear=e=>(e.date||tripById(e.tripId)?.startDate||'').slice(0,4);
+function expensePlace(e){const tr=tripById(e.tripId);const dests=(tr&&tr.destinations)||[];const text=((e.title||'')+' '+(e.notes||'')).toLowerCase();
+ const countries=[...new Set(dests.map(d=>d.countryName).filter(Boolean))];
+ const matchedCountries=countries.filter(c=>text.includes(c.toLowerCase())||(countryInfo(c)&&text.includes(countryInfo(c)[1].toLowerCase())));
+ const country=countries.length===1?countries[0]:(matchedCountries.length===1?matchedCountries[0]:'__unassigned__');
+ const cityDests=dests.filter(d=>d.cityName&&(country==='__unassigned__'||d.countryName===country));
+ const cities=[...new Map(cityDests.map(d=>[d.countryName+'/'+d.cityName,d])).values()];
+ const matchedCities=cities.filter(d=>text.includes(d.cityName.toLowerCase()));
+ const city=cities.length===1?cities[0]:(matchedCities.length===1?matchedCities[0]:null);
+ return{country,cityKey:city?city.countryName+'/'+city.cityName:'__unassigned__'};}
+function scopeOptions(type){
+ if(type==='trip')return state.trips.map(tr=>({value:tr.id,label:tr.title}));
+ if(type==='year')return [...new Set([...years(),...state.expenses.map(expenseYear).filter(Boolean)])].sort().reverse().map(y=>({value:y,label:y}));
+ if(type==='country'){const names=[...new Set(visits().map(v=>v.countryName).filter(Boolean))];
+  if(state.expenses.some(e=>expensePlace(e).country==='__unassigned__'))names.push('__unassigned__');
+  return names.map(c=>({value:c,label:c==='__unassigned__'?t('unassignedPlace'):countryDisplay(c)}));}
+ if(type==='city'){const map=new Map();for(const v of visits())if(v.cityName)map.set(v.countryName+'/'+v.cityName,{value:v.countryName+'/'+v.cityName,label:v.cityName+'（'+countryDisplay(v.countryName)+'）'});
+  if(state.expenses.some(e=>expensePlace(e).cityKey==='__unassigned__'))map.set('__unassigned__',{value:'__unassigned__',label:t('unassignedPlace')});
+  return [...map.values()];}
+ return[];}
+function scopedExpenses(){const{type,value}=statsScope;
+ if(type==='all')return state.expenses;
+ if(type==='trip')return state.expenses.filter(e=>e.tripId===value);
+ if(type==='year')return state.expenses.filter(e=>expenseYear(e)===value);
+ if(type==='country')return state.expenses.filter(e=>expensePlace(e).country===value);
+ if(type==='city')return state.expenses.filter(e=>expensePlace(e).cityKey===value);
+ return state.expenses;}
 function renderStats(){let body='';
- if(statsTab==='expense'){const byCur={},byCat={};let twd=0,missing=0;
-  for(const e of state.expenses){byCur[e.currency]=(byCur[e.currency]||0)+e.amount;byCat[e.category]=(byCat[e.category]||0)+(e.twdAmount||(e.fxRate?e.amount*e.fxRate:0));if(e.twdAmount)twd+=e.twdAmount;else if(e.fxRate)twd+=e.amount*e.fxRate;else if(e.currency!=='TWD')missing++;}
-  body=`<div class="card"><h3>${t('byCurrency')}</h3>${Object.entries(byCur).map(([c,v])=>`<p>${fmtMoney(v,c)}</p>`).join('')||`<p class="muted">${t('noExpenses')}</p>`}<p><b>${t('twdTotal',{n:num(twd)})}</b>${missing?t('fxMissing',{n:missing}):''}</p></div>
-  <div class="card"><h3>${t('byCategory')}</h3>${CATEGORIES.map(c=>`<p>${catName(c)}: TWD ${num(byCat[c]||0)}</p>`).join('')}</div>`;}
- else{body=years().map(y=>{const ts=state.trips.filter(t=>(t.startDate||'').startsWith(y));const vs=visits().filter(v=>(v.startDate||'').startsWith(y));
-  return `<div class="card"><h3>${y}</h3><p>${t('yearLine',{trips:ts.length,days:ts.reduce((s,t)=>s+tripDays(t),0),countries:new Set(vs.map(v=>v.countryName)).size,cities:new Set(vs.map(v=>v.cityName)).size})}</p>${ts.map(t=>`<button class="country-row" data-trip="${t.id}"><span>${esc(t.title)}</span><span class="muted">${t.startDate||''}</span></button>`).join('')}</div>`;}).join('')||`<div class="card empty">${t('noYearRecords')}</div>`;}
+ if(statsTab==='expense'){
+  const options=scopeOptions(statsScope.type);
+  if(statsScope.type!=='all'&&!options.some(o=>o.value===statsScope.value))statsScope.value=options.length?options[0].value:'';
+  const list=scopedExpenses();
+  const byCur={},byCat={};let twd=0,missing=0;
+  for(const c of CATEGORIES)byCat[c]={twd:0,count:0,byCur:{}};
+  for(const e of list){byCur[e.currency]=(byCur[e.currency]||0)+e.amount;
+   const cat=byCat[e.category]||(byCat[e.category]={twd:0,count:0,byCur:{}});
+   cat.count++;cat.byCur[e.currency]=(cat.byCur[e.currency]||0)+e.amount;
+   const v=expenseTwd(e);if(v!=null){cat.twd+=v;twd+=v;}else missing++;}
+  const cats=CATEGORIES.filter(c=>byCat[c].count>0).sort((a,b)=>byCat[b].twd-byCat[a].twd);
+  const R=78,CIRC=2*Math.PI*R;let acc=0;
+  const slices=cats.filter(c=>byCat[c].twd>0&&twd>0).map(c=>{const frac=byCat[c].twd/twd;const len=frac*CIRC;const start=acc;acc+=frac;
+   return `<circle class="pie-slice" data-drill-cat="${c}" cx="110" cy="110" r="${R}" fill="none" stroke="${CAT_COLORS[c]}" stroke-width="36" stroke-dasharray="${Math.max(0,len-1.5)} ${CIRC-len+1.5}" transform="rotate(${-90+start*360} 110 110)"><title>${esc(catName(c))} ${Math.round(frac*100)}%</title></circle>`;}).join('');
+  const pie=list.length?`<div class="pie-wrap"><svg class="pie-svg" viewBox="0 0 220 220" role="img" aria-label="${t('categoryPie')}">${twd>0?slices:`<circle cx="110" cy="110" r="${R}" fill="none" stroke="var(--border)" stroke-width="36"/>`}</svg><div class="pie-center"><span class="muted">${t('byCategory')}</span><b>TWD ${num(twd)}</b>${missing?`<span class="muted">${t('fxMissing',{n:missing})}</span>`:''}</div></div>`
+   :`<p class="muted" style="text-align:center">${t('noScopeExpenses')}</p>`;
+  const ranking=cats.map(c=>{const pct=twd>0?Math.round(byCat[c].twd/twd*100)+'%':t('pctTbd');
+   const orig=Object.entries(byCat[c].byCur).map(([cur,v])=>fmtMoney(v,cur)).join(lang()==='en'?', ':'、');
+   return `<button class="country-row pie-row ${statsDrillCategory===c?'active':''}" data-drill-cat="${c}"><span><i class="pie-dot" style="background:${CAT_COLORS[c]}"></i>${esc(catName(c))}<span class="muted">　${byCat[c].count} ${t('entriesUnit')} · ${esc(orig)}</span></span><span><b>${pct}</b><span class="muted">　TWD ${num(byCat[c].twd)}</span></span></button>`;}).join('');
+  const drill=statsDrillCategory&&byCat[statsDrillCategory]?list.filter(e=>e.category===statsDrillCategory).sort((a,b)=>(a.date||'').localeCompare(b.date||'')):[];
+  body=`<div class="card"><div class="scope-grid">
+   <div><label>${t('scopeType')}</label><select id="scope-type">${[['all','scopeAll'],['trip','scopeTrip'],['year','scopeYear'],['country','scopeCountry'],['city','scopeCity']].map(x=>`<option value="${x[0]}" ${statsScope.type===x[0]?'selected':''}>${t(x[1])}</option>`).join('')}</select></div>
+   <div><label>${t('scopeSelect')}</label><select id="scope-value" ${statsScope.type==='all'?'disabled':''}>${statsScope.type==='all'?`<option value="">${t('scopeAllExpenses')}</option>`:options.map(o=>`<option value="${esc(o.value)}" ${o.value===statsScope.value?'selected':''}>${esc(o.label)}</option>`).join('')}</select></div>
+  </div>
+  <h3>${t('categoryPie')}</h3>${pie}<p class="muted">${t('drillHint')}</p>${ranking}</div>
+  ${statsDrillCategory?`<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${t('drillTitle',{cat:catName(statsDrillCategory),n:drill.length})}</h3><button class="chip" id="drill-clear">${t('clearDrill')}</button></div>
+   ${drill.map(e=>`<button class="country-row" data-open-exp="${e.id}"><span>${esc(e.title)}<span class="muted">　${e.date||''}${e.notes?' · '+esc(e.notes):''}</span></span><span>${fmtMoney(e.amount,e.currency)}</span></button>`).join('')||`<p class="muted">${t('noScopeExpenses')}</p>`}</div>`:''}
+  <div class="card"><h3>${t('byCurrency')}</h3>${Object.entries(byCur).map(([c,v])=>`<p>${fmtMoney(v,c)}</p>`).join('')||`<p class="muted">${t('noExpenses')}</p>`}<p><b>${t('twdTotal',{n:num(twd)})}</b>${missing?t('fxMissing',{n:missing}):''}</p></div>`;}
+ else{body=years().map(y=>{const ts=state.trips.filter(tr=>(tr.startDate||'').startsWith(y));const vs=visits().filter(v=>(v.startDate||'').startsWith(y));
+  return `<div class="card"><h3>${y}</h3><p>${t('yearLine',{trips:ts.length,days:ts.reduce((sum,tr)=>sum+tripDays(tr),0),countries:new Set(vs.map(v=>v.countryName)).size,cities:new Set(vs.map(v=>v.cityName)).size})}</p>${ts.map(tr=>`<button class="country-row" data-trip="${tr.id}"><span>${esc(tr.title)}</span><span class="muted">${tr.startDate||''}</span></button>`).join('')}</div>`;}).join('')||`<div class="card empty">${t('noYearRecords')}</div>`;}
  $('#app').innerHTML=`<h2>${t('stats')}</h2><div class="tabs"><button class="chip ${statsTab==='expense'?'active':''}" data-stats="expense">${t('expenseAnalysis')}</button><button class="chip ${statsTab==='year'?'active':''}" data-stats="year">${t('yearReview')}</button></div>${body}
  <div class="card"><h3>${t('exportH')}</h3><div class="row"><button class="btn" id="csv-trips">${t('csvTrips')}</button><button class="btn" id="csv-exp">${t('csvExpenses')}</button><button class="btn" id="csv-places">${t('csvPlaces')}</button></div></div>`;
  $$('#app [data-stats]').forEach(b=>b.onclick=()=>{statsTab=b.dataset.stats;render();});
  $$('#app [data-trip]').forEach(b=>b.onclick=()=>{currentTripId=b.dataset.trip;page='trips';render();});
+ const scopeType=$('#scope-type'),scopeValue=$('#scope-value');
+ if(scopeType)scopeType.onchange=()=>{statsScope.type=scopeType.value;const opts=scopeOptions(statsScope.type);statsScope.value=opts.length?opts[0].value:'';statsDrillCategory=null;render();};
+ if(scopeValue)scopeValue.onchange=()=>{statsScope.value=scopeValue.value;statsDrillCategory=null;render();};
+ $$('#app [data-drill-cat]').forEach(el=>el.onclick=()=>{statsDrillCategory=statsDrillCategory===el.dataset.drillCat?null:el.dataset.drillCat;render();});
+ const drillClear=$('#drill-clear');if(drillClear)drillClear.onclick=()=>{statsDrillCategory=null;render();};
+ $$('#app [data-open-exp]').forEach(b=>b.onclick=()=>openExpenseDetail(b.dataset.openExp));
  const csv=(name,rows)=>download(name,new Blob(['\ufeff'+rows.map(r=>r.map(x=>`"${String(x??'').replace(/"/g,'""')}"`).join(',')).join('\n')],{type:'text/csv'}));
- $('#csv-trips').onclick=()=>csv(t('csvTripsFile'),[[t('csvTripName'),t('csvStart'),t('csvEnd'),t('csvDays'),t('csvPlacesCol')],...state.trips.map(t=>[t.title,t.startDate,t.endDate,tripDays(t),(t.destinations||[]).map(d=>countryDisplay(d.countryName)+' '+d.cityName).join(lang()==='en'?', ':'、')])]);
+ $('#csv-trips').onclick=()=>csv(t('csvTripsFile'),[[t('csvTripName'),t('csvStart'),t('csvEnd'),t('csvDays'),t('csvPlacesCol')],...state.trips.map(tr=>[tr.title,tr.startDate,tr.endDate,tripDays(tr),(tr.destinations||[]).map(d=>countryDisplay(d.countryName)+' '+d.cityName).join(lang()==='en'?', ':'、')])]);
  $('#csv-exp').onclick=()=>csv(t('csvExpensesFile'),[[t('csvTrip'),t('thDate'),t('thItem'),t('thCategory'),t('thAmount'),t('currency'),t('csvFx'),t('csvTwd')],...state.expenses.map(e=>[tripById(e.tripId)?.title||'',e.date,e.title,catName(e.category),e.amount,e.currency,e.fxRate||'',e.twdAmount||(e.fxRate?Math.round(e.amount*e.fxRate):'')])]);
  $('#csv-places').onclick=()=>{const g={};for(const v of visits()){const k=v.countryName+'/'+v.cityName;g[k]=(g[k]||0)+1;}csv(t('csvPlacesFile'),[[t('country'),t('city'),t('csvVisits')],...Object.entries(g).map(([k,n])=>{const parts=k.split('/');return[countryDisplay(parts[0]),parts.slice(1).join('/'),n];})]);};}
-
 
 /* ---------- 搜尋加強：進階篩選／收據文字／模糊別名／分組跳檢視 ---------- */
 const SEARCH_ALIASES=[
