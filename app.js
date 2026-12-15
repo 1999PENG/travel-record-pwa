@@ -61,6 +61,12 @@ backupNotLoaded:'備份元件尚未載入，請連網後再試',backupFile:'旅�
 noDataJson:'找不到 data.json',restorePreview:'還原預覽：{trips} 趟行程、{expenses} 筆花費、{media} 張媒體，格式版本 {ver}。\n還原會取代目前資料，確定嗎？',
 restoredBackup:'已還原備份',restoreFailed:'還原失敗：{msg}',
 searchPlaceholder:'搜行程、國家、城市、備註',searchTrips:'搜尋行程',clear:'清除',
+searchHint:'搜店名、品項、備註、照片說明、國家城市；支援簡稱與別名（例如唐吉、USJ）。點任何結果直接跳檢視。',
+searchKeyword:'關鍵字',searchYear:'年份',searchFrom:'起始日期',searchTo:'結束日期',searchMinAmt:'金額下限',searchMaxAmt:'金額上限',
+allCategories:'全部分類',applySearch:'搜尋',clearFilters:'清除條件',noResults:'沒有符合的結果。',
+grpTrips:'行程',grpExpenses:'花費',grpMedia:'照片／票根／收據',grpPending:'待整理',grpPlaces:'國家／城市',
+expenseSummary:'符合 {n} 筆花費，總額 {total}',viewTrip:'查看行程',close:'關閉',relatedMedia:'對應照片／收據',
+expenseDetail:'花費明細',mediaDetail:'照片檢視',prevPhoto:'上一張',nextPhoto:'下一張',
 themeSwitched:'已切換為「{name}」主題。',
 catTransport:'交通',catStay:'住宿',catFood:'餐飲',catTickets:'門票活動',catShopping:'購物',catOther:'其他',
 kindPhoto:'照片',kindReceipt:'收據',kindTicket:'票根',
@@ -112,6 +118,12 @@ backupNotLoaded:'Backup library not loaded yet. Please reconnect and retry.',bac
 noDataJson:'data.json not found',restorePreview:'Restore preview: {trips} trips, {expenses} expenses, {media} media items, format version {ver}.\nRestoring replaces current data. Continue?',
 restoredBackup:'Backup restored',restoreFailed:'Restore failed: {msg}',
 searchPlaceholder:'Search trips, countries, cities, notes',searchTrips:'Search trips',clear:'Clear',
+searchHint:'Search shops, items, notes, photo captions, countries and cities; abbreviations and aliases work (e.g. USJ). Tap any result to open it.',
+searchKeyword:'Keyword',searchYear:'Year',searchFrom:'From date',searchTo:'To date',searchMinAmt:'Min amount',searchMaxAmt:'Max amount',
+allCategories:'All categories',applySearch:'Search',clearFilters:'Clear filters',noResults:'No matching results.',
+grpTrips:'Trips',grpExpenses:'Expenses',grpMedia:'Photos / tickets / receipts',grpPending:'Inbox',grpPlaces:'Countries / cities',
+expenseSummary:'{n} matching expenses, total {total}',viewTrip:'View trip',close:'Close',relatedMedia:'Related photos / receipts',
+expenseDetail:'Expense detail',mediaDetail:'Photo viewer',prevPhoto:'Previous',nextPhoto:'Next',
 themeSwitched:'Switched to the "{name}" theme.',
 catTransport:'Transport',catStay:'Stay',catFood:'Food',catTickets:'Tickets & activities',catShopping:'Shopping',catOther:'Other',
 kindPhoto:'Photo',kindReceipt:'Receipt',kindTicket:'Ticket',
@@ -139,6 +151,7 @@ function setLang(l){settings().lang=l==='en'?'en':'zh';saveState();applyStaticLa
 
 let state={trips:[],expenses:[],media:[],pending:[],settings:{theme:'minimal',globeSpeed:1,tripView:'yearCards',lang:'zh'}};
 let page='footprint', currentTripId=null, detailTab='itinerary', statsTab='expense', yearFilter='all', searchQuery='';
+let searchFilters={q:'',year:'all',from:'',to:'',category:'all',min:'',max:''}, pendingGlobeFocus=null;
 
 /* ---------- IndexedDB ---------- */
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('travel-record',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
@@ -219,7 +232,7 @@ function renderFootprint(){const vs=filteredVisits();const countries={};for(cons
  $$('#app [data-region]').forEach(b=>b.onclick=()=>{const[la,ln]=b.dataset.region.split(',').map(Number);globe&&globe.focus(la,ln,2.7);});
  $$('#app [data-country]').forEach(b=>b.onclick=()=>{const v=vs.find(x=>x.countryName===b.dataset.country);if(v&&v.lat!=null&&globe)globe.focus(v.lat,v.lng,2.0);});
  $('#g-in').onclick=()=>globe&&globe.zoom(.8);$('#g-out').onclick=()=>globe&&globe.zoom(1.25);$('#g-reset').onclick=()=>globe&&globe.reset();
- initGlobe();}
+ initGlobe();if(pendingGlobeFocus&&globe){globe.focus(pendingGlobeFocus.lat,pendingGlobeFocus.lng,2.0);pendingGlobeFocus=null;}}
 
 /* ---------- 行程 ---------- */
 function tripCard(tr){const c=coverOf(tr);return `<button class="trip-card" data-trip="${tr.id}"><div class="cover">${c?`<img src="${c.dataUrl}" style="${coverStyle(tr)}" alt="">`:esc(countryDisplay(tr.destinations?.[0]?.countryName||'')||t('tripFallback'))}</div><div class="body"><b>${esc(tr.title)}</b><div class="muted">${tr.startDate||t('dateTbd')}${tr.endDate?' – '+tr.endDate:''} · ${tripDays(tr)} ${t('daysUnit')}</div><div class="muted">${(tr.destinations||[]).map(d=>esc(countryDisplay(d.countryName))+(d.cityName?' · '+esc(d.cityName):'')).join(lang()==='en'?', ':'、')}</div></div></button>`;}
@@ -261,7 +274,7 @@ function renderTripDetail(tr){const c=coverOf(tr);const ex=tripExpenses(tr.id);c
  let tab='';
  if(detailTab==='itinerary'){tab=`<div class="row"><button class="btn" id="add-itin">${t('addItin')}</button></div>${(tr.itinerary||[]).map((i,idx)=>`<div class="card"><b>${esc(i.date||'')}</b> ${esc(i.title)}<div class="muted">${esc(i.notes||'')}</div><button class="chip" data-del-itin="${idx}">${t('delete')}</button></div>`).join('')||`<p class="muted">${t('noItin')}</p>`}`;}
  else if(detailTab==='expenses'){tab=`<div class="row"><button class="btn primary" id="add-exp">${t('addExpense')}</button></div><table><tr><th>${t('thDate')}</th><th>${t('thItem')}</th><th>${t('thCategory')}</th><th>${t('thAmount')}</th><th></th></tr>${ex.sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(e=>`<tr><td>${e.date||''}</td><td>${esc(e.title)}<div class="muted">${esc(e.notes||'')}</div></td><td>${esc(catName(e.category))}</td><td>${fmtMoney(e.amount,e.currency)}${e.fxRate?`<div class="muted">${t('twdApprox',{n:num(e.amount*e.fxRate)})}</div>`:''}</td><td><button class="chip" data-del-exp="${e.id}">${t('delete')}</button></td></tr>`).join('')}</table>`;}
- else if(detailTab==='media'){tab=`<div class="row"><label class="btn primary">${t('uploadMedia')}<input type="file" id="media-up" accept="image/*" multiple hidden></label></div><div class="media-grid" style="margin-top:12px">${tripMedia(tr.id).map(m=>`<figure><img src="${m.dataUrl}" alt=""><figcaption>${esc(kindName(m.kind))} · ${esc(m.caption||'')}</figcaption></figure>`).join('')||`<p class="muted">${t('noPhotos')}</p>`}</div>`;}
+ else if(detailTab==='media'){tab=`<div class="row"><label class="btn primary">${t('uploadMedia')}<input type="file" id="media-up" accept="image/*" multiple hidden></label></div><div class="media-grid" style="margin-top:12px">${tripMedia(tr.id).map(m=>`<figure><img src="${m.dataUrl}" data-view-media="${m.id}" style="cursor:pointer" alt=""><figcaption>${esc(kindName(m.kind))} · ${esc(m.caption||'')}</figcaption></figure>`).join('')||`<p class="muted">${t('noPhotos')}</p>`}</div>`;}
  else tab=`<div class="card"><h3>${t('summaryH')}</h3><p>${esc(tr.summary||'')}</p><h3>${t('notesH')}</h3><p style="white-space:pre-wrap">${esc(tr.notes||'')}</p></div>`;
  $('#app').innerHTML=`<button class="chip" id="back">${t('backTrips')}</button>
  <div class="detail-cover" style="margin-top:12px">${c?`<img src="${c.dataUrl}" style="${coverStyle(tr)}" alt="">`:esc(countryDisplay(tr.destinations?.[0]?.countryName||'')||t('tripFallback'))}<button class="btn edit-cover" id="edit-cover">${t('editCover')}</button></div>
@@ -277,6 +290,7 @@ function renderTripDetail(tr){const c=coverOf(tr);const ex=tripExpenses(tr.id);c
  $$('#app [data-del-itin]').forEach(b=>b.onclick=()=>{tr.itinerary.splice(+b.dataset.delItin,1);saveState();render();});
  const ae=$('#add-exp');if(ae)ae.onclick=()=>expenseForm(tr.id);
  $$('#app [data-del-exp]').forEach(b=>b.onclick=()=>{state.expenses=state.expenses.filter(e=>e.id!==b.dataset.delExp);saveState();render();});
+ $$('#app [data-view-media]').forEach(img=>img.onclick=()=>openMediaViewer(img.dataset.viewMedia));
  const mu=$('#media-up');if(mu)mu.onchange=async()=>{for(const f of mu.files){state.media.push({id:uid(),tripId:tr.id,kind:'照片',caption:f.name,dataUrl:await fileToDataURL(f)});}saveState();render();toast(t('uploaded'));};}
 function expenseForm(tripId,preset={}){modal(`<h2>${t('addExpense').replace('＋ ','').replace('+ ','')}</h2><label>${t('item')}</label><input id="e-title" value="${esc(preset.title||'')}"><label>${t('date')}</label><input id="e-date" type="date" value="${preset.date||''}">
  <div class="row"><div style="flex:1"><label>${t('amount')}</label><input id="e-amount" type="number" step="any" value="${preset.amount??''}"></div><div style="width:120px"><label>${t('currency')}</label><input id="e-cur" value="${preset.currency||'JPY'}"></div></div>
@@ -288,13 +302,13 @@ function expenseForm(tripId,preset={}){modal(`<h2>${t('addExpense').replace('＋
   state.expenses.push(e);saveState();closeModal();render();toast(t('addedExpense'));};}
 
 /* ---------- 封面編輯與裁切（拖曳＋手勢縮放，無滑桿） ---------- */
-function coverEditor(t){const media=tripMedia(t.id);
+function coverEditor(tr){const media=tripMedia(tr.id);
  modal(`<h2>${t('editCover')}</h2><div class="row"><label class="btn primary">${t('uploadNewPhoto')}<input type="file" id="cover-up" accept="image/*" hidden></label><button class="btn" id="cover-remove">${t('removeCover')}</button></div>
- <div class="media-grid" style="margin-top:14px">${media.map(m=>`<figure><img src="${m.dataUrl}" data-cover-pick="${m.id}" style="cursor:pointer;${t.coverMediaId===m.id?'outline:3px solid var(--accent)':''}" alt=""><figcaption>${esc(kindName(m.kind))}${t.coverMediaId===m.id?' · '+t('currentCover'):''}</figcaption></figure>`).join('')||`<p class="muted">${t('noTripPhotos')}</p>`}</div>`);
- $$('#modal-root [data-cover-pick]').forEach(img=>img.onclick=()=>cropEditor(t,state.media.find(m=>m.id===img.dataset.coverPick)));
- $('#cover-remove').onclick=()=>{t.coverMediaId=null;t.coverCrop={x:50,y:50,scale:1};saveState();closeModal();render();toast(t('removedCover'));};
- $('#cover-up').onchange=async e=>{const f=e.target.files[0];if(!f)return;const m={id:uid(),tripId:t.id,kind:'照片',caption:f.name,dataUrl:await fileToDataURL(f)};state.media.push(m);saveState();cropEditor(t,m);};}
-function cropEditor(t,m){let crop={...(t.coverMediaId===m.id?t.coverCrop:{x:50,y:50,scale:1})};
+ <div class="media-grid" style="margin-top:14px">${media.map(m=>`<figure><img src="${m.dataUrl}" data-cover-pick="${m.id}" style="cursor:pointer;${tr.coverMediaId===m.id?'outline:3px solid var(--accent)':''}" alt=""><figcaption>${esc(kindName(m.kind))}${tr.coverMediaId===m.id?' · '+t('currentCover'):''}</figcaption></figure>`).join('')||`<p class="muted">${t('noTripPhotos')}</p>`}</div>`);
+ $$('#modal-root [data-cover-pick]').forEach(img=>img.onclick=()=>cropEditor(tr,state.media.find(m=>m.id===img.dataset.coverPick)));
+ $('#cover-remove').onclick=()=>{tr.coverMediaId=null;tr.coverCrop={x:50,y:50,scale:1};saveState();closeModal();render();toast(t('removedCover'));};
+ $('#cover-up').onchange=async e=>{const f=e.target.files[0];if(!f)return;const m={id:uid(),tripId:tr.id,kind:'照片',caption:f.name,dataUrl:await fileToDataURL(f)};state.media.push(m);saveState();cropEditor(tr,m);};}
+function cropEditor(tr,m){let crop={...(tr.coverMediaId===m.id?tr.coverCrop:{x:50,y:50,scale:1})};
  modal(`<h2>${t('coverCrop')}</h2><p class="muted">${t('cropHint')}</p>
  <div class="crop-stage" id="crop-stage"><img id="crop-img" src="${m.dataUrl}" alt=""></div>
  <div class="crop-previews">${[['coverWall43','4/3'],['tripCard21','2/1']].map(p=>`<div><div class="pv" style="aspect-ratio:${p[1]}"><img class="crop-pv" src="${m.dataUrl}" alt=""></div><div class="muted">${t(p[0])}</div></div>`).join('')}</div>
@@ -310,7 +324,7 @@ function cropEditor(t,m){let crop={...(t.coverMediaId===m.id?t.coverCrop:{x:50,y
  stage.addEventListener('touchend',()=>pinch=0);
  stage.addEventListener('wheel',e=>{e.preventDefault();crop.scale=Math.max(1,Math.min(3,crop.scale*(e.deltaY>0?.92:1.08)));apply();},{passive:false});
  $('#crop-reset').onclick=()=>{crop={x:50,y:50,scale:1};apply();};
- $('#crop-save').onclick=()=>{t.coverMediaId=m.id;t.coverCrop=crop;saveState();closeModal();render();toast(t('updatedCover'));};}
+ $('#crop-save').onclick=()=>{tr.coverMediaId=m.id;tr.coverCrop=crop;saveState();closeModal();render();toast(t('updatedCover'));};}
 
 /* ---------- EXIF（JPEG APP1：拍攝日期＋GPS） ---------- */
 async function readExif(file){try{const buf=await file.arrayBuffer();const v=new DataView(buf);if(v.getUint16(0)!==0xFFD8)return{};
@@ -394,6 +408,92 @@ function renderStats(){let body='';
  $('#csv-exp').onclick=()=>csv(t('csvExpensesFile'),[[t('csvTrip'),t('thDate'),t('thItem'),t('thCategory'),t('thAmount'),t('currency'),t('csvFx'),t('csvTwd')],...state.expenses.map(e=>[tripById(e.tripId)?.title||'',e.date,e.title,catName(e.category),e.amount,e.currency,e.fxRate||'',e.twdAmount||(e.fxRate?Math.round(e.amount*e.fxRate):'')])]);
  $('#csv-places').onclick=()=>{const g={};for(const v of visits()){const k=v.countryName+'/'+v.cityName;g[k]=(g[k]||0)+1;}csv(t('csvPlacesFile'),[[t('country'),t('city'),t('csvVisits')],...Object.entries(g).map(([k,n])=>{const parts=k.split('/');return[countryDisplay(parts[0]),parts.slice(1).join('/'),n];})]);};}
 
+
+/* ---------- 搜尋加強：進階篩選／收據文字／模糊別名／分組跳檢視 ---------- */
+const SEARCH_ALIASES=[
+ ['唐吉訶德','唐吉','ドン・キホーテ','ドンキ','don quijote','donki'],
+ ['日本環球影城','環球影城','usj','ユニバーサル・スタジオ・ジャパン','universal studios japan'],
+ ['無印良品','無印','muji'],['唐吉訶德御徒町','御徒町'],
+ ['bic camera','ビックカメラ','bic'],['優衣庫','uniqlo','ユニクロ'],
+ ['全家','familymart','ファミリーマート'],['羅森','lawson','ローソン'],['7-eleven','711','セブン'],
+ ['東京','tokyo','とうきょう'],['大阪','osaka','おおさか'],['京都','kyoto','きょうと'],
+ ['河口湖','kawaguchiko'],['富士山','fuji','ふじさん'],['澀谷','shibuya','しぶや'],['淺草','asakusa','あさくさ'],
+ ['成田機場','成田','narita'],['關西機場','關空','kansai'],['章魚燒','たこ焼','takoyaki'],
+ ['相機','camera','カメラ'],['地鐵','subway','metro','地下鉄'],['巴士','bus','バス'],
+ ['日本','japan','にほん'],['台灣','taiwan'],['韓國','korea'],['美國','usa','america']];
+const normText=s=>String(s??'').toLowerCase().normalize('NFKC').replace(/[\s\-_・·.,，。:：;；/\\|()（）\[\]【】'"'"'’‘]+/g,'');
+function editDist(a,b){if(Math.abs(a.length-b.length)>2)return 99;const dp=Array.from({length:a.length+1},(_,i)=>[i,...Array(b.length).fill(0)]);for(let j=0;j<=b.length;j++)dp[0][j]=j;
+ for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)dp[i][j]=Math.min(dp[i-1][j]+1,dp[i][j-1]+1,dp[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return dp[a.length][b.length];}
+function isSubseq(q,h){let i=0;for(const ch of h)if(ch===q[i])i++;return i>=q.length;}
+function queryTerms(q){const nq=normText(q);if(!nq)return[];const terms=new Set([nq]);
+ for(const group of SEARCH_ALIASES){const ng=group.map(normText);if(ng.some(a=>a===nq||a.includes(nq)||nq.includes(a)))ng.forEach(a=>terms.add(a));}
+ return[...terms];}
+function textMatches(haystack,q){const terms=queryTerms(q);if(!terms.length)return true;const h=normText(haystack);if(!h)return false;
+ return terms.some(term=>h.includes(term)||(term.length>=3&&isSubseq(term,h))||(term.length>=4&&h.split(/[^a-z0-9\u4e00-\u9fff\u3040-\u30ff]+/).some(w=>w.length>=4&&editDist(term,w)<=(term.length>6?2:1))));}
+function expensePasses(e,f){if(f.year!=='all'&&!(e.date||'').startsWith(f.year))return false;
+ if(f.from&&(!e.date||e.date<f.from))return false;if(f.to&&(!e.date||e.date>f.to))return false;
+ if(f.category!=='all'&&e.category!==f.category)return false;
+ if(f.min!==''&&e.amount<parseFloat(f.min))return false;if(f.max!==''&&e.amount>parseFloat(f.max))return false;return true;}
+function searchAll(f){const q=f.q||'';
+ const trips=state.trips.filter(tr=>textMatches([tr.title,tr.summary,tr.notes,tr.startDate,tr.endDate,...(tr.destinations||[]).flatMap(d=>[d.countryName,countryDisplay(d.countryName),d.cityName])].join(' '),q));
+ const expenses=state.expenses.filter(e=>expensePasses(e,f)&&textMatches([e.title,e.notes,e.category,catName(e.category),e.currency,e.date,tripById(e.tripId)?.title].join(' '),q));
+ const media=state.media.filter(m=>textMatches([m.caption,kindName(m.kind),m.kind,tripById(m.tripId)?.title].join(' '),q));
+ const pending=state.pending.filter(p=>textMatches([p.title,p.countryName,p.cityName,p.category,p.date,p.amount!=null?String(p.amount):''].join(' '),q));
+ const placeMap=new Map();for(const v of visits()){const key=v.countryName+'/'+(v.cityName||'');if(!placeMap.has(key))placeMap.set(key,{...v,count:0});placeMap.get(key).count++;}
+ const places=[...placeMap.values()].filter(v=>textMatches([v.countryName,countryDisplay(v.countryName),v.cityName].join(' '),q));
+ return{trips,expenses,media,pending,places};}
+function openExpenseDetail(id){const e=state.expenses.find(x=>x.id===id);if(!e)return;const tr=tripById(e.tripId);
+ const related=state.media.filter(m=>m.id===e.mediaId||(m.tripId===e.tripId&&m.caption&&textMatches(m.caption,e.title)));
+ modal(`<h2>${t('expenseDetail')}</h2><div class="card"><b>${esc(e.title)}</b>
+ <p>${fmtMoney(e.amount,e.currency)} · ${esc(catName(e.category))} · ${e.date||t('dateTbd')}</p>
+ ${e.twdAmount?`<p>${t('twdApprox',{n:num(e.twdAmount)})}</p>`:e.fxRate?`<p>${t('twdApprox',{n:num(e.amount*e.fxRate)})}</p>`:''}
+ ${e.notes?`<p class="muted">${esc(e.notes)}</p>`:''}${tr?`<p class="muted">${esc(tr.title)}</p>`:''}</div>
+ ${related.length?`<h3>${t('relatedMedia')}</h3><div class="media-grid">${related.map(m=>`<figure><img src="${m.dataUrl}" data-view-media="${m.id}" style="cursor:pointer" alt=""><figcaption>${esc(kindName(m.kind))} · ${esc(m.caption||'')}</figcaption></figure>`).join('')}</div>`:''}
+ <div class="row" style="margin-top:14px">${tr?`<button class="btn primary" id="exp-go-trip">${t('viewTrip')}</button>`:''}<button class="btn" onclick="closeModal()">${t('close')}</button></div>`);
+ $$('#modal-root [data-view-media]').forEach(img=>img.onclick=()=>openMediaViewer(img.dataset.viewMedia));
+ const goBtn=$('#exp-go-trip');if(goBtn)goBtn.onclick=()=>{closeModal();currentTripId=e.tripId;detailTab='expenses';page='trips';render();};}
+function openMediaViewer(id){const m=state.media.find(x=>x.id===id);if(!m)return;const siblings=tripMedia(m.tripId);const idx=siblings.findIndex(x=>x.id===id);const tr=tripById(m.tripId);
+ modal(`<h2>${t('mediaDetail')}</h2><img src="${m.dataUrl}" style="width:100%;max-height:62vh;object-fit:contain;border-radius:12px;background:#000" alt="">
+ <p><b>${esc(kindName(m.kind))}</b> · ${esc(m.caption||'')}</p>${tr?`<p class="muted">${esc(tr.title)}</p>`:''}
+ <div class="row">${siblings.length>1?`<button class="btn" id="mv-prev">${t('prevPhoto')}</button><button class="btn" id="mv-next">${t('nextPhoto')}</button>`:''}${tr?`<button class="btn primary" id="mv-go-trip">${t('viewTrip')}</button>`:''}<button class="btn" onclick="closeModal()">${t('close')}</button></div>`);
+ const prev=$('#mv-prev'),next=$('#mv-next');
+ if(prev)prev.onclick=()=>openMediaViewer(siblings[(idx-1+siblings.length)%siblings.length].id);
+ if(next)next.onclick=()=>openMediaViewer(siblings[(idx+1)%siblings.length].id);
+ const goBtn=$('#mv-go-trip');if(goBtn)goBtn.onclick=()=>{closeModal();currentTripId=m.tripId;detailTab='media';page='trips';render();};}
+function renderSearch(){const f=searchFilters;const r=searchAll(f);
+ const byCur={};for(const e of r.expenses)byCur[e.currency]=(byCur[e.currency]||0)+e.amount;
+ const totalStr=Object.entries(byCur).map(([c,v])=>fmtMoney(v,c)).join(lang()==='en'?', ':'、')||fmtMoney(0,'TWD');
+ const expenseYears=[...new Set([...years(),...state.expenses.map(e=>(e.date||'').slice(0,4)).filter(Boolean)])].sort().reverse();
+ const group=(title,items,html)=>items.length?`<h3>${title}（${items.length}）</h3>${html}`:'';
+ $('#app').innerHTML=`<h2>${t('search')}</h2><p class="muted">${t('searchHint')}</p>
+ <div class="card"><label>${t('searchKeyword')}</label><input id="s-q" placeholder="${t('searchPlaceholder')}" value="${esc(f.q)}">
+ <div class="search-grid">
+ <div><label>${t('searchYear')}</label><select id="s-year"><option value="all" ${f.year==='all'?'selected':''}>${t('allYears')}</option>${expenseYears.map(y=>`<option value="${y}" ${f.year===y?'selected':''}>${y}</option>`).join('')}</select></div>
+ <div><label>${t('category')}</label><select id="s-cat"><option value="all" ${f.category==='all'?'selected':''}>${t('allCategories')}</option>${CATEGORIES.map(c=>`<option value="${c}" ${f.category===c?'selected':''}>${catName(c)}</option>`).join('')}</select></div>
+ <div><label>${t('searchFrom')}</label><input id="s-from" type="date" value="${f.from}"></div>
+ <div><label>${t('searchTo')}</label><input id="s-to" type="date" value="${f.to}"></div>
+ <div><label>${t('searchMinAmt')}</label><input id="s-min" type="number" step="any" value="${esc(f.min)}"></div>
+ <div><label>${t('searchMaxAmt')}</label><input id="s-max" type="number" step="any" value="${esc(f.max)}"></div>
+ </div>
+ <div class="row"><button class="btn primary" id="s-go">${t('applySearch')}</button><button class="btn" id="s-clear">${t('clearFilters')}</button></div></div>
+ <div class="card"><b>${t('expenseSummary',{n:r.expenses.length,total:totalStr})}</b></div>
+ ${group(t('grpTrips'),r.trips,`<div class="grid">${r.trips.map(tripCard).join('')}</div>`)}
+ ${group(t('grpExpenses'),r.expenses,r.expenses.map(e=>`<button class="country-row" data-open-exp="${e.id}"><span>${esc(e.title)}<span class="muted">　${e.date||''} · ${esc(catName(e.category))}${e.notes?' · '+esc(e.notes):''}</span></span><span>${fmtMoney(e.amount,e.currency)}</span></button>`).join(''))}
+ ${group(t('grpMedia'),r.media,`<div class="media-grid">${r.media.map(m=>`<figure><img src="${m.dataUrl}" data-view-media="${m.id}" style="cursor:pointer" alt=""><figcaption>${esc(kindName(m.kind))} · ${esc(m.caption||'')}</figcaption></figure>`).join('')}</div>`)}
+ ${group(t('grpPending'),r.pending,r.pending.map(p=>`<button class="country-row" data-open-pending="${p.id}"><span>${esc(p.title||kindName(p.kind))}<span class="muted">　${p.date||t('dateTbc')} · ${esc(countryDisplay(p.countryName||''))}${p.cityName?' · '+esc(p.cityName):''}</span></span><span>${p.amount!=null?fmtMoney(p.amount,p.currency):''}</span></button>`).join(''))}
+ ${group(t('grpPlaces'),r.places,r.places.map((v,i)=>`<button class="country-row" data-open-place="${i}"><span>${esc(countryDisplay(v.countryName))}${v.cityName?' · '+esc(v.cityName):''}</span><span class="muted">${v.count} ${t('timesUnit')}</span></button>`).join(''))}
+ ${(!r.trips.length&&!r.expenses.length&&!r.media.length&&!r.pending.length&&!r.places.length)?`<div class="card empty">${t('noResults')}</div>`:''}`;
+ const apply=()=>{searchFilters={q:$('#s-q').value.trim(),year:$('#s-year').value,from:$('#s-from').value,to:$('#s-to').value,category:$('#s-cat').value,min:$('#s-min').value,max:$('#s-max').value};render();};
+ $('#s-go').onclick=apply;
+ $('#s-q').addEventListener('keydown',e=>{if(e.key==='Enter')apply();});
+ ['s-year','s-cat','s-from','s-to'].forEach(id=>$('#'+id).onchange=apply);
+ $('#s-clear').onclick=()=>{searchFilters={q:'',year:'all',from:'',to:'',category:'all',min:'',max:''};render();};
+ $$('#app [data-trip]').forEach(b=>b.onclick=()=>{currentTripId=b.dataset.trip;detailTab='itinerary';page='trips';render();});
+ $$('#app [data-open-exp]').forEach(b=>b.onclick=()=>openExpenseDetail(b.dataset.openExp));
+ $$('#app [data-view-media]').forEach(img=>img.onclick=()=>openMediaViewer(img.dataset.viewMedia));
+ $$('#app [data-open-pending]').forEach(b=>b.onclick=()=>{page='pending';render();confirmPending(state.pending.find(p=>p.id===b.dataset.openPending));});
+ $$('#app [data-open-place]').forEach(b=>b.onclick=()=>{const v=r.places[+b.dataset.openPlace];if(v&&v.lat!=null)pendingGlobeFocus={lat:v.lat,lng:v.lng};page='footprint';render();});}
+
 /* ---------- 主題與備份 ---------- */
 function renderTheme(){$('#app').innerHTML=`<h2>${t('theme')}</h2><div class="theme-grid">${Object.entries(THEMES).map(([k,th])=>`<button class="theme-card ${settings().theme===k?'active':''}" data-theme="${k}"><span class="swatches"><i style="background:${th.bg}"></i><i style="background:${th.visited}"></i><i style="background:${th.city}"></i></span>${themeName(k)}${settings().theme===k?t('inUse'):''}</button>`).join('')}</div>
  <div class="card" style="margin-top:14px"><h3>${t('globeSpeed')}</h3><p class="muted">${t('speedHint')}</p><input type="range" id="speed" min="1" max="10" step="0.1" value="${settings().globeSpeed||1}"><p><b id="speed-val">${(settings().globeSpeed||1).toFixed(1)} ${t('speedUnit')}</b></p></div>
@@ -434,11 +534,10 @@ function render(){$$('#tabbar button').forEach(b=>b.classList.toggle('active',b.
  else if(page==='trips'){currentTripId&&tripById(currentTripId)?renderTripDetail(tripById(currentTripId)):renderTrips();}
  else if(page==='pending')renderPending();
  else if(page==='stats')renderStats();
+ else if(page==='search')renderSearch();
  else renderTheme();window.scrollTo(0,0);}
 $$('#tabbar button').forEach(b=>b.onclick=()=>go(b.dataset.page));
 const langBtn=$('#btn-lang');if(langBtn)langBtn.onclick=()=>setLang(lang()==='en'?'zh':'en');
-$('#btn-search').onclick=()=>{modal(`<h2>${t('search')}</h2><input id="q" placeholder="${t('searchPlaceholder')}" value="${esc(searchQuery)}"><div class="row"><button class="btn primary" id="q-go">${t('searchTrips')}</button><button class="btn" id="q-clear">${t('clear')}</button></div>`);
- $('#q-go').onclick=()=>{searchQuery=$('#q').value;closeModal();go('trips');};
- $('#q-clear').onclick=()=>{searchQuery='';closeModal();render();};};
+$('#btn-search').onclick=()=>{page='search';currentTripId=null;render();};
 (async()=>{await loadState();document.body.dataset.theme=settings().theme||'minimal';applyStaticLang();render();
  if('serviceWorker' in navigator){try{await navigator.serviceWorker.register('sw.js');}catch(e){console.warn(e);}}})();
