@@ -31,6 +31,12 @@ main{max-width:1100px;margin:0 auto;padding:16px}
 #globe-wrap canvas{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 .globe-tools{position:absolute;right:12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;z-index:2}
 .globe-tools button{width:44px;height:44px;border-radius:50%;border:1px solid var(--border);background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 2px 10px rgba(0,0,0,.12);color:var(--text);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+/* 國家選取面板：地球框內左上浮層，手機免滑動；右側預留三鈕空間不遮擋 */
+.selected-country-panel{position:absolute;left:12px;top:12px;z-index:3;max-width:min(320px,calc(100% - 88px));background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--border);border-radius:14px;padding:10px 38px 10px 12px;box-shadow:0 6px 20px rgba(0,0,0,.14);color:var(--text);font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+.selected-country-panel[hidden]{display:none}
+.selected-country-panel .muted{margin-top:2px}
+.selected-country-close{position:absolute;right:6px;top:6px;width:28px;height:28px;border:0;border-radius:50%;background:transparent;color:var(--muted);font-size:18px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.selected-country-close:hover,.selected-country-close:focus{background:var(--soft);color:var(--text);outline:2px solid var(--main);outline-offset:-2px}
 .globe-credit{text-align:center;color:var(--muted);font-size:11px;margin:8px 0 0}.globe-tools button svg{width:20px;height:20px;display:block}
 .country-row{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:8px;color:var(--text);cursor:pointer;font-size:15px}
 input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font-size:15px;margin:4px 0 12px}
