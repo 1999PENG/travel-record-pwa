@@ -4,7 +4,7 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CATEGORIES=['交通','住宿','餐飲','門票活動','購物','其他'];
-/* 四套主題（深海行程／鐵道時刻表／山林手帳／城市紅磚）各淺色與深色，色票嚴格照主題規格；元件只引用變數名稱 */
+/* 四套主題（深海行程／夜行列車／山林手帳／城市紅磚）各淺色與深色，色票嚴格照主題規格；元件只引用變數名稱 */
 const THEMES={
 deepsea:{light:{bg:'#F5F8F8',surface:'#FFFFFF',text:'#14282D',textMuted:'#4F666C',soft:'#DCEBEC',main:'#0E5A6B',onMain:'#FFFFFF',accent:'#FF6B4A',onAccent:'#14282D',ocean:'#D6E7EA',land:'#F9FAF8',mapLine:'#A9BFC3',visit1:'#6FAFB5',visit2:'#2F8190',visit3:'#0E5A6B',city:'#FF6B4A',cityRing:'#FFFFFF',success:'#2F7D4F',warning:'#8F5B0A',danger:'#C53030'},
 dark:{bg:'#0F1B1F',surface:'#17282D',text:'#E6F0F1',textMuted:'#9FB5BA',soft:'#22383F',main:'#5FC1CC',onMain:'#0F1B1F',accent:'#FF8A6E',onAccent:'#0F1B1F',ocean:'#163740',land:'#2A4248',mapLine:'#48666D',visit1:'#2F7D87',visit2:'#5FC1CC',visit3:'#A5E3E9',city:'#FF8A6E',cityRing:'#FFFFFF',success:'#7FD3A0',warning:'#F0B95A',danger:'#FF8A8A'}},
@@ -131,7 +131,7 @@ expenseDetail:'花費明細',mediaDetail:'照片檢視',prevPhoto:'上一張',ne
 themeSwitched:'已切換為「{name}」主題。',
 catTransport:'交通',catStay:'住宿',catFood:'餐飲',catTickets:'門票活動',catShopping:'購物',catOther:'其他',
 kindPhoto:'照片',kindReceipt:'收據',kindTicket:'票根',
-themeDeepsea:'深海行程',themeRail:'鐵道時刻表',themeForest:'山林手帳',themeCity:'城市紅磚',modeLight:'淺色',modeDark:'深色',appearance:'外觀模式',visitOnce:'去過 1 次',visitTwice:'去過 2 次',visitThrice:'去過 3 次以上',cityDot:'城市'},
+themeDeepsea:'深海行程',themeRail:'夜行列車',themeForest:'山林手帳',themeCity:'城市紅磚',modeLight:'淺色',modeDark:'深色',appearance:'外觀模式',visitOnce:'去過 1 次',visitTwice:'去過 2 次',visitThrice:'去過 3 次以上',cityDot:'城市'},
 en:{appTitle:'Travel Record',search:'Search',navFootprint:'Footprint',navTrips:'Trips',navPending:'Inbox',navStats:'Stats',navTheme:'Theme',
 countriesUnit:'countries',citiesUnit:'cities',tripsUnit:'trips',daysUnit:'days',allYears:'All years',
 zoomIn:'Zoom in',zoomOut:'Zoom out',resetGlobe:'Reset globe',
@@ -188,7 +188,7 @@ expenseDetail:'Expense detail',mediaDetail:'Photo viewer',prevPhoto:'Previous',n
 themeSwitched:'Switched to the "{name}" theme.',
 catTransport:'Transport',catStay:'Stay',catFood:'Food',catTickets:'Tickets & activities',catShopping:'Shopping',catOther:'Other',
 kindPhoto:'Photo',kindReceipt:'Receipt',kindTicket:'Ticket',
-themeDeepsea:'Deep Sea Trip',themeRail:'Rail Timetable',themeForest:'Forest Journal',themeCity:'City Brick',modeLight:'Light',modeDark:'Dark',appearance:'Appearance',visitOnce:'Visited once',visitTwice:'Visited twice',visitThrice:'Visited 3+ times',cityDot:'City'}};
+themeDeepsea:'Deep Sea Trip',themeRail:'Night Train',themeForest:'Forest Journal',themeCity:'City Brick',modeLight:'Light',modeDark:'Dark',appearance:'Appearance',visitOnce:'Visited once',visitTwice:'Visited twice',visitThrice:'Visited 3+ times',cityDot:'City'}};
 const CAT_KEYS={'交通':'catTransport','住宿':'catStay','餐飲':'catFood','門票活動':'catTickets','購物':'catShopping','其他':'catOther'};
 const KIND_KEYS={'照片':'kindPhoto','收據':'kindReceipt','票根':'kindTicket'};
 const THEME_KEYS={deepsea:'themeDeepsea',rail:'themeRail',forest:'themeForest',city:'themeCity'};
