@@ -5,9 +5,9 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CATEGORIES=['交通','住宿','餐飲','門票活動','購物','其他'];
 /* 地球色票與「旅遊紀錄（新版）」同步：海洋／陸地／國界／去過淺→深／選中／城市亮點 */
-const THEMES={light:{name:'清爽淺色',bg:'#f0f7f4',land:'#e6f2e4',ocean:'#bfe3ec',visited:'#0e7490',visitedLight:'#5eead4',selected:'#f59e0b',city:'#b45309',border:'#ffffff',borderAlpha:.55},
-darkmap:{name:'深色地圖',bg:'#0b1526',land:'#1d2f4d',ocean:'#0d1b33',visited:'#22d3ee',visitedLight:'#155e75',selected:'#fbbf24',city:'#fde68a',border:'#33507e',borderAlpha:.9},
-passport:{name:'護照票根風',bg:'#f3ead8',land:'#efe6cf',ocean:'#d9e2ec',visited:'#1e3a5f',visitedLight:'#93b4d8',selected:'#b91c1c',city:'#b91c1c',border:'#ffffff',borderAlpha:.55},
+const THEMES={light:{name:'清爽淺色',bg:'#eef6f7',land:'#e6f2e4',ocean:'#bfe3ec',visited:'#0e7490',visitedLight:'#5eead4',selected:'#f59e0b',city:'#b45309',border:'#ffffff',borderAlpha:.55},
+darkmap:{name:'深色地圖',bg:'#0b1220',land:'#1d2f4d',ocean:'#0d1b33',visited:'#22d3ee',visitedLight:'#155e75',selected:'#fbbf24',city:'#fde68a',border:'#33507e',borderAlpha:.9},
+passport:{name:'護照票根風',bg:'#f5efe0',land:'#efe6cf',ocean:'#d9e2ec',visited:'#1e3a5f',visitedLight:'#93b4d8',selected:'#b91c1c',city:'#b91c1c',border:'#ffffff',borderAlpha:.55},
 minimal:{name:'極簡黑白',bg:'#fafafa',land:'#d6d6d6',ocean:'#f2f2f2',visited:'#111111',visitedLight:'#8a8a8a',selected:'#111111',city:'#111111',border:'#ffffff',borderAlpha:.55}};
 /* 常見國家：中文名、英文名（對應 Natural Earth）、ISO 代碼、首都座標（城市未填座標時備援） */
 const COUNTRIES=[['日本','Japan','JP',35.68,139.69],['台灣','Taiwan','TW',25.03,121.56],['韓國','South Korea','KR',37.57,126.98],['中國','China','CN',39.9,116.4],['香港','Hong Kong','HK',22.32,114.17],['泰國','Thailand','TH',13.76,100.5],['越南','Vietnam','VN',21.03,105.85],['新加坡','Singapore','SG',1.35,103.82],['馬來西亞','Malaysia','MY',3.14,101.69],['印尼','Indonesia','ID',-6.2,106.85],['菲律賓','Philippines','PH',14.6,120.98],['澳洲','Australia','AU',-35.28,149.13],['紐西蘭','New Zealand','NZ',-41.29,174.78],['美國','United States of America','US',38.9,-77.04],['加拿大','Canada','CA',45.42,-75.7],['英國','United Kingdom','GB',51.51,-0.13],['法國','France','FR',48.86,2.35],['德國','Germany','DE',52.52,13.4],['義大利','Italy','IT',41.9,12.5],['西班牙','Spain','ES',40.42,-3.7],['葡萄牙','Portugal','PT',38.72,-9.14],['荷蘭','Netherlands','NL',52.37,4.9],['瑞士','Switzerland','CH',46.95,7.45],['奧地利','Austria','AT',48.21,16.37],['捷克','Czechia','CZ',50.08,14.44],['希臘','Greece','GR',37.98,23.73],['土耳其','Turkey','TR',39.93,32.86],['冰島','Iceland','IS',64.15,-21.94],['挪威','Norway','NO',59.91,10.75],['瑞典','Sweden','SE',59.33,18.07],['芬蘭','Finland','FI',60.17,24.94],['丹麥','Denmark','DK',55.68,12.57],['愛爾蘭','Ireland','IE',53.35,-6.26],['波蘭','Poland','PL',52.23,21.01],['匈牙利','Hungary','HU',47.5,19.04],['克羅埃西亞','Croatia','HR',45.81,15.98],['埃及','Egypt','EG',30.04,31.24],['摩洛哥','Morocco','MA',33.97,-6.85],['南非','South Africa','ZA',-25.75,28.19],['墨西哥','Mexico','MX',19.43,-99.13],['巴西','Brazil','BR',-15.79,-47.88],['阿根廷','Argentina','AR',-34.6,-58.38],['秘魯','Peru','PE',-12.05,-77.04],['智利','Chile','CL',-33.45,-70.67],['印度','India','IN',28.61,77.21],['尼泊爾','Nepal','NP',27.71,85.32],['斯里蘭卡','Sri Lanka','LK',6.93,79.86],['阿拉伯聯合大公國','United Arab Emirates','AE',24.45,54.38],['卡達','Qatar','QA',25.29,51.53]];
@@ -266,8 +266,11 @@ async function globeTexture(){const th=THEMES[settings().theme];const W=4096,H=2
 function latLngToVec3(lat,lng,r){const phi=(90-lat)*Math.PI/180,theta=(lng+180)*Math.PI/180;return new THREE.Vector3(-r*Math.sin(phi)*Math.cos(theta),r*Math.cos(phi),r*Math.sin(phi)*Math.sin(theta));}
 async function initGlobe(){const wrap=$('#globe-wrap');if(!wrap||typeof THREE==='undefined')return;
  if(globe){globe.dispose();}
- const size=wrap.clientWidth||340;const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.setSize(size,size);wrap.prepend(renderer.domElement);
+ const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));wrap.prepend(renderer.domElement);
  const scene=new THREE.Scene();const camera=new THREE.PerspectiveCamera(38,1,.1,100);let camDist=3.25,targetDist=3.25;camera.position.z=camDist;
+ /* 取景對齊新版：Canvas 貼滿框框，直向放大 fov 維持水平視角 38°，球徑佔短邊約 93.8%，留白由取景產生 */
+ const fitGlobe=()=>{const w=wrap.clientWidth||340,h=wrap.clientHeight||320;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=camera.aspect<1?2*Math.atan(Math.tan(19*Math.PI/180)/camera.aspect)*180/Math.PI:38;camera.updateProjectionMatrix();};
+ fitGlobe();addEventListener('resize',fitGlobe);
  const group=new THREE.Group();scene.add(group);
  const sphere=new THREE.Mesh(new THREE.SphereGeometry(1,96,64),new THREE.MeshPhongMaterial({shininess:18,specular:0x1a1a1a}));group.add(sphere);
  globeTexture().then(tex=>{sphere.material.map=tex;sphere.material.needsUpdate=true;});
@@ -275,7 +278,7 @@ async function initGlobe(){const wrap=$('#globe-wrap');if(!wrap||typeof THREE===
  const th=THEMES[settings().theme];
  const cityPts=filteredVisits().filter(v=>v.lat!=null).map(v=>latLngToVec3(v.lat,v.lng,1.012));
  if(cityPts.length){const dc=document.createElement('canvas');dc.width=dc.height=64;const dx2=dc.getContext('2d');dx2.fillStyle='#fff';dx2.beginPath();dx2.arc(32,32,28,0,7);dx2.fill();
-  const dots=new THREE.Points(new THREE.BufferGeometry().setFromPoints(cityPts),new THREE.PointsMaterial({color:th.city,size:.022,sizeAttenuation:true,transparent:true,opacity:.95,depthTest:true,map:new THREE.CanvasTexture(dc),alphaTest:.1}));group.add(dots);}
+  const dots=new THREE.Points(new THREE.BufferGeometry().setFromPoints(cityPts),new THREE.PointsMaterial({color:th.city,size:.034,sizeAttenuation:true,transparent:true,opacity:1,depthTest:true,map:new THREE.CanvasTexture(dc),alphaTest:.1}));group.add(dots);}
  let rotY=(-90-121)*Math.PI/180,rotX=23.7*Math.PI/180,targetRotY=null,targetRotX=null,dragging=false,lastInteract=0,px0=0,py0=0,pinch0=0,raf=0,alive=true;
  const el=renderer.domElement;const pointers=new Map();
  el.addEventListener('pointerdown',e=>{e.preventDefault();pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});try{el.setPointerCapture(e.pointerId);}catch(_){} dragging=pointers.size===1;px0=e.clientX;py0=e.clientY;pinch0=0;lastInteract=Date.now();});
@@ -291,7 +294,7 @@ async function initGlobe(){const wrap=$('#globe-wrap');if(!wrap||typeof THREE===
   else if(!dragging&&Date.now()-lastInteract>5000&&targetDist>2.4){rotY+=.0011*(settings().globeSpeed||1);}
   camDist+=(targetDist-camDist)*.08;camera.position.z=camDist;group.rotation.set(rotX,rotY,0);renderer.render(scene,camera);}
  tick();
- globe={dispose(){alive=false;cancelAnimationFrame(raf);renderer.dispose();el.remove();},
+ globe={dispose(){alive=false;cancelAnimationFrame(raf);removeEventListener('resize',fitGlobe);renderer.dispose();el.remove();},
   focus(lat,lng,dist){targetRotY=(-90-lng)*Math.PI/180;targetRotX=Math.max(-1.1,Math.min(1.1,lat*Math.PI/180));if(dist)targetDist=dist;lastInteract=Date.now();},
   zoom(f){targetDist=Math.max(1.35,Math.min(4.6,targetDist*f));lastInteract=Date.now();},
   setSelected(name){selectedCountry=name;globeTexture().then(tex=>{if(sphere.material.map)sphere.material.map.dispose();sphere.material.map=tex;sphere.material.needsUpdate=true;});},

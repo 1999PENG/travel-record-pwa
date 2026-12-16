@@ -1,7 +1,7 @@
 :root{--bg:#f5f5f4;--surface:#fff;--text:#1c1917;--muted:#78716c;--border:#e7e5e4;--accent:#1c1917;--on-accent:#fff;--city:#dc2626;--land:#d6d3d1;--ocean:#e7e5e4;--visited:#44403c}
-body[data-theme="light"]{--bg:#f0f7f4;--surface:#fff;--text:#12332b;--muted:#5b7a70;--border:#d7e8df;--accent:#0f766e;--on-accent:#fff;--city:#e11d48;--land:#cfe3d8;--ocean:#dcefe8;--visited:#0f766e}
-body[data-theme="darkmap"]{--bg:#0b1526;--surface:#12203a;--text:#e8eef7;--muted:#93a7c4;--border:#22365a;--accent:#38bdf8;--on-accent:#06202e;--city:#fb7185;--land:#1e3a5f;--ocean:#0e1e38;--visited:#38bdf8}
-body[data-theme="passport"]{--bg:#f3ead8;--surface:#fbf6ea;--text:#3d2c1e;--muted:#8a7358;--border:#e0d2b4;--accent:#8c3b2e;--on-accent:#fff7ea;--city:#b91c1c;--land:#e2d3ae;--ocean:#efe4c8;--visited:#8c3b2e}
+body[data-theme="light"]{--bg:#eef6f7;--surface:#fff;--text:#12332b;--muted:#5b7a70;--border:#cfe3e7;--accent:#0f766e;--on-accent:#fff;--city:#e11d48;--land:#cfe3d8;--ocean:#dcefe8;--visited:#0f766e}
+body[data-theme="darkmap"]{--bg:#0b1220;--surface:#121c30;--text:#e8eef7;--muted:#93a7c4;--border:#24365a;--accent:#38bdf8;--on-accent:#06202e;--city:#fb7185;--land:#1e3a5f;--ocean:#0e1e38;--visited:#38bdf8}
+body[data-theme="passport"]{--bg:#f5efe0;--surface:#fffdf4;--text:#3d2c1e;--muted:#8a7358;--border:#ddd0ac;--accent:#8c3b2e;--on-accent:#fff7ea;--city:#b91c1c;--land:#e2d3ae;--ocean:#efe4c8;--visited:#8c3b2e}
 body[data-theme="minimal"]{--bg:#fafafa;--surface:#fff;--text:#111111;--muted:#6b7280;--border:#e2e2e2;--accent:#111111;--on-accent:#fff;--city:#111111;--land:#d6d6d6;--ocean:#f2f2f2;--visited:#111111}
 *{box-sizing:border-box}html,body{margin:0;padding:0}
 body{background:var(--bg);color:var(--text);font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;padding-bottom:84px;transition:background .25s,color .25s}
@@ -22,10 +22,12 @@ main{max-width:1100px;margin:0 auto;padding:16px}
 .muted{color:var(--muted);font-size:13px}
 .big-stats{display:flex;gap:18px;flex-wrap:wrap;font-size:15px;margin:6px 0 12px}
 .big-stats b{font-size:24px}
-#globe-wrap{position:relative;width:min(92vw,560px);aspect-ratio:1/1.06;margin:0 auto;background:var(--surface);border:1px solid var(--border);border-radius:14px;display:flex;align-items:center;justify-content:center;overflow:hidden}
-#globe-wrap canvas{display:block;width:100%;height:auto;aspect-ratio:1;touch-action:none;cursor:grab}
-.globe-tools{position:absolute;right:10px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;z-index:2}
-.globe-tools button{width:44px;height:44px;border-radius:50%;border:1px solid var(--border);background:color-mix(in srgb,var(--surface) 72%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 2px 10px rgba(0,0,0,.08);color:var(--text);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+/* 地球框框正方形：1:1、球體完整置中不切邊、四邊間距一致；1px 邊框、14px 圓角、無陰影無內距。邊長取版面寬、653px 上限與 78dvh 三者最小，手機/平板/桌面維持正方形 */
+#globe-wrap{position:relative;width:min(calc(100% + 8px),653px,78dvh);aspect-ratio:1/1;height:auto;min-height:0;margin:0 auto;background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+body[data-theme="passport"] #globe-wrap{background-image:radial-gradient(var(--border) .6px,transparent .7px);background-size:14px 14px}
+#globe-wrap canvas{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.globe-tools{position:absolute;right:12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;z-index:2}
+.globe-tools button{width:44px;height:44px;border-radius:50%;border:1px solid var(--border);background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 2px 10px rgba(0,0,0,.12);color:var(--text);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
 .globe-credit{text-align:center;color:var(--muted);font-size:11px;margin:8px 0 0}.globe-tools button svg{width:20px;height:20px;display:block}
 .country-row{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:8px;color:var(--text);cursor:pointer;font-size:15px}
 input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font-size:15px;margin:4px 0 12px}
