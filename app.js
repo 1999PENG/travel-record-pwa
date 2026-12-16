@@ -4,10 +4,11 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CATEGORIES=['交通','住宿','餐飲','門票活動','購物','其他'];
-const THEMES={light:{name:'清爽淺色',bg:'#f0f7f4',land:'#cfe3d8',ocean:'#dcefe8',visited:'#0f766e',city:'#e11d48',border:'#9db8ab'},
-darkmap:{name:'深色地圖',bg:'#0b1526',land:'#1e3a5f',ocean:'#0e1e38',visited:'#38bdf8',city:'#fb7185',border:'#3d5a86'},
-passport:{name:'護照票根風',bg:'#f3ead8',land:'#e2d3ae',ocean:'#efe4c8',visited:'#8c3b2e',city:'#b91c1c',border:'#b39b6d'},
-minimal:{name:'極簡黑白',bg:'#f5f5f4',land:'#d6d3d1',ocean:'#e7e5e4',visited:'#44403c',city:'#dc2626',border:'#a8a29e'}};
+/* 地球色票與「旅遊紀錄（新版）」同步：海洋／陸地／國界／去過淺→深／選中／城市亮點 */
+const THEMES={light:{name:'清爽淺色',bg:'#f0f7f4',land:'#e6f2e4',ocean:'#bfe3ec',visited:'#0e7490',visitedLight:'#5eead4',selected:'#f59e0b',city:'#b45309',border:'#ffffff',borderAlpha:.55},
+darkmap:{name:'深色地圖',bg:'#0b1526',land:'#1d2f4d',ocean:'#0d1b33',visited:'#22d3ee',visitedLight:'#155e75',selected:'#fbbf24',city:'#fde68a',border:'#33507e',borderAlpha:.9},
+passport:{name:'護照票根風',bg:'#f3ead8',land:'#efe6cf',ocean:'#d9e2ec',visited:'#1e3a5f',visitedLight:'#93b4d8',selected:'#b91c1c',city:'#b91c1c',border:'#ffffff',borderAlpha:.55},
+minimal:{name:'極簡黑白',bg:'#fafafa',land:'#d6d6d6',ocean:'#f2f2f2',visited:'#111111',visitedLight:'#8a8a8a',selected:'#111111',city:'#111111',border:'#ffffff',borderAlpha:.55}};
 /* 常見國家：中文名、英文名（對應 Natural Earth）、ISO 代碼、首都座標（城市未填座標時備援） */
 const COUNTRIES=[['日本','Japan','JP',35.68,139.69],['台灣','Taiwan','TW',25.03,121.56],['韓國','South Korea','KR',37.57,126.98],['中國','China','CN',39.9,116.4],['香港','Hong Kong','HK',22.32,114.17],['泰國','Thailand','TH',13.76,100.5],['越南','Vietnam','VN',21.03,105.85],['新加坡','Singapore','SG',1.35,103.82],['馬來西亞','Malaysia','MY',3.14,101.69],['印尼','Indonesia','ID',-6.2,106.85],['菲律賓','Philippines','PH',14.6,120.98],['澳洲','Australia','AU',-35.28,149.13],['紐西蘭','New Zealand','NZ',-41.29,174.78],['美國','United States of America','US',38.9,-77.04],['加拿大','Canada','CA',45.42,-75.7],['英國','United Kingdom','GB',51.51,-0.13],['法國','France','FR',48.86,2.35],['德國','Germany','DE',52.52,13.4],['義大利','Italy','IT',41.9,12.5],['西班牙','Spain','ES',40.42,-3.7],['葡萄牙','Portugal','PT',38.72,-9.14],['荷蘭','Netherlands','NL',52.37,4.9],['瑞士','Switzerland','CH',46.95,7.45],['奧地利','Austria','AT',48.21,16.37],['捷克','Czechia','CZ',50.08,14.44],['希臘','Greece','GR',37.98,23.73],['土耳其','Turkey','TR',39.93,32.86],['冰島','Iceland','IS',64.15,-21.94],['挪威','Norway','NO',59.91,10.75],['瑞典','Sweden','SE',59.33,18.07],['芬蘭','Finland','FI',60.17,24.94],['丹麥','Denmark','DK',55.68,12.57],['愛爾蘭','Ireland','IE',53.35,-6.26],['波蘭','Poland','PL',52.23,21.01],['匈牙利','Hungary','HU',47.5,19.04],['克羅埃西亞','Croatia','HR',45.81,15.98],['埃及','Egypt','EG',30.04,31.24],['摩洛哥','Morocco','MA',33.97,-6.85],['南非','South Africa','ZA',-25.75,28.19],['墨西哥','Mexico','MX',19.43,-99.13],['巴西','Brazil','BR',-15.79,-47.88],['阿根廷','Argentina','AR',-34.6,-58.38],['秘魯','Peru','PE',-12.05,-77.04],['智利','Chile','CL',-33.45,-70.67],['印度','India','IN',28.61,77.21],['尼泊爾','Nepal','NP',27.71,85.32],['斯里蘭卡','Sri Lanka','LK',6.93,79.86],['阿拉伯聯合大公國','United Arab Emirates','AE',24.45,54.38],['卡達','Qatar','QA',25.29,51.53]];
 const countryInfo=name=>COUNTRIES.find(c=>c[0]===name||c[1]===name||c[2]===name)||null;
@@ -70,7 +71,7 @@ zh:{appTitle:'旅遊紀錄',search:'搜尋',navFootprint:'足跡',navTrips:'行�
 countriesUnit:'個國家',citiesUnit:'座城市',tripsUnit:'趟行程',daysUnit:'天',allYears:'全部年份',
 zoomIn:'放大地球',zoomOut:'縮小地球',resetGlobe:'回到完整地球',
 regionAsia:'亞洲',regionEurope:'歐洲',regionNorthAmerica:'北美洲',regionSouthAmerica:'南美洲',regionAfrica:'非洲',regionOceania:'大洋洲',
-emptyTitle:'看足跡亮起來',emptySteps:'1. 拍下收據票根　2. 逐張確認　3. 看足跡亮起來',uploadFirst:'上傳第一張收據／票根',addFirstTrip:'新增第一趟行程',
+globeCredit:'國家邊界：Natural Earth（world-atlas）',emptyTitle:'看足跡亮起來',emptySteps:'1. 拍下收據票根　2. 逐張確認　3. 看足跡亮起來',uploadFirst:'上傳第一張收據／票根',addFirstTrip:'新增第一趟行程',
 visitedCountries:'去過的國家',timesUnit:'次',noRecords:'尚無紀錄。',
 dateTbd:'日期未定',tripFallback:'旅',
 viewYearCards:'依年份卡片',viewTimeline:'時間軸列表',viewByCountry:'依國家分組',viewCoverWall:'封面牆',addTrip:'＋ 新增行程',noTrips:'尚無行程，新增第一趟吧。',
@@ -127,7 +128,7 @@ en:{appTitle:'Travel Record',search:'Search',navFootprint:'Footprint',navTrips:'
 countriesUnit:'countries',citiesUnit:'cities',tripsUnit:'trips',daysUnit:'days',allYears:'All years',
 zoomIn:'Zoom in',zoomOut:'Zoom out',resetGlobe:'Reset globe',
 regionAsia:'Asia',regionEurope:'Europe',regionNorthAmerica:'North America',regionSouthAmerica:'South America',regionAfrica:'Africa',regionOceania:'Oceania',
-emptyTitle:'Light up your footprint',emptySteps:'1. Snap receipts & tickets　2. Confirm one by one　3. Watch it light up',uploadFirst:'Upload first receipt / ticket',addFirstTrip:'Add first trip',
+globeCredit:'Country borders: Natural Earth (world-atlas)',emptyTitle:'Light up your footprint',emptySteps:'1. Snap receipts & tickets　2. Confirm one by one　3. Watch it light up',uploadFirst:'Upload first receipt / ticket',addFirstTrip:'Add first trip',
 visitedCountries:'Countries visited',timesUnit:'visits',noRecords:'No records yet.',
 dateTbd:'Date TBD',tripFallback:'Trip',
 viewYearCards:'Year cards',viewTimeline:'Timeline',viewByCountry:'By country',viewCoverWall:'Cover wall',addTrip:'+ Add trip',noTrips:'No trips yet. Add your first one.',
@@ -250,9 +251,9 @@ function download(name,blob){const a=document.createElement('a');a.href=URL.crea
 function fileToDataURL(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file);});}
 
 /* ---------- 3D 地球（three.js 球面網格＋透視相機） ---------- */
-let globe=null, worldFeatures=null;
+let globe=null, worldFeatures=null, selectedCountry=null;
 async function loadWorld(){if(worldFeatures)return worldFeatures;const topo=await (await fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json')).json();worldFeatures=topojson.feature(topo,topo.objects.countries).features;return worldFeatures;}
-function shade(hex,f){const n=parseInt(hex.slice(1),16);let r=(n>>16)&255,g=(n>>8)&255,b=n&255;r=Math.min(255,Math.round(r*f));g=Math.min(255,Math.round(g*f));b=Math.min(255,Math.round(b*f));return `rgb(${r},${g},${b})`;}
+function lerpColor(a,b,f){const pa=parseInt(a.slice(1),16),pb=parseInt(b.slice(1),16);const ch=sh=>Math.round(((pa>>sh)&255)+(((pb>>sh)&255)-((pa>>sh)&255))*f);return `rgb(${ch(16)},${ch(8)},${ch(0)})`;}
 async function globeTexture(){const th=THEMES[settings().theme];const W=4096,H=2048,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle=th.ocean;x.fillRect(0,0,W,H);
  const counts={};for(const v of filteredVisits())counts[v.countryName]=(counts[v.countryName]||0)+1;
  const feats=await loadWorld().catch(()=>[]);
@@ -260,28 +261,31 @@ async function globeTexture(){const th=THEMES[settings().theme];const W=4096,H=2
  for(const f of feats){const name=f.properties.name;const zh=(COUNTRIES.find(cc=>cc[1]===name)||[])[0];const n=counts[zh]||counts[name]||0;
   x.beginPath();const polys=f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates;
   for(const poly of polys)for(const ring of poly){ring.forEach(([lon,lat],i)=>{const X=px(lon),Y=py(lat);i?x.lineTo(X,Y):x.moveTo(X,Y);});x.closePath();}
-  x.fillStyle=n?shade(th.visited,Math.max(.55,1.15-.18*n)):th.land;x.fill();x.strokeStyle=th.border;x.lineWidth=1.2;x.stroke();}
+  x.fillStyle=(zh&&zh===selectedCountry)||name===selectedCountry?th.selected:(n?lerpColor(th.visitedLight,th.visited,Math.min(1,(n-1)/4)):th.land);x.fill();x.globalAlpha=th.borderAlpha;x.strokeStyle=th.border;x.lineWidth=2;x.stroke();x.globalAlpha=1;}
  const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;return tex;}
 function latLngToVec3(lat,lng,r){const phi=(90-lat)*Math.PI/180,theta=(lng+180)*Math.PI/180;return new THREE.Vector3(-r*Math.sin(phi)*Math.cos(theta),r*Math.cos(phi),r*Math.sin(phi)*Math.sin(theta));}
 async function initGlobe(){const wrap=$('#globe-wrap');if(!wrap||typeof THREE==='undefined')return;
  if(globe){globe.dispose();}
  const size=wrap.clientWidth||340;const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.setSize(size,size);wrap.prepend(renderer.domElement);
- const scene=new THREE.Scene();const camera=new THREE.PerspectiveCamera(42,1,.1,100);let camDist=3.1,targetDist=3.1;camera.position.z=camDist;
+ const scene=new THREE.Scene();const camera=new THREE.PerspectiveCamera(38,1,.1,100);let camDist=3.25,targetDist=3.25;camera.position.z=camDist;
  const group=new THREE.Group();scene.add(group);
- const sphere=new THREE.Mesh(new THREE.SphereGeometry(1,96,64),new THREE.MeshStandardMaterial({roughness:.95,metalness:0}));group.add(sphere);
+ const sphere=new THREE.Mesh(new THREE.SphereGeometry(1,96,64),new THREE.MeshPhongMaterial({shininess:18,specular:0x1a1a1a}));group.add(sphere);
  globeTexture().then(tex=>{sphere.material.map=tex;sphere.material.needsUpdate=true;});
- scene.add(new THREE.AmbientLight(0xffffff,.85));const sun=new THREE.DirectionalLight(0xffffff,1.6);sun.position.set(3,1.5,2.5);scene.add(sun);
+ scene.add(new THREE.AmbientLight(0xffffff,.95));const sun=new THREE.DirectionalLight(0xffffff,1.6);sun.position.set(-2.5,1.8,3);scene.add(sun);
  const th=THEMES[settings().theme];
- for(const v of filteredVisits()){if(v.lat==null)continue;const dot=new THREE.Mesh(new THREE.SphereGeometry(.012,12,12),new THREE.MeshBasicMaterial({color:th.city}));dot.position.copy(latLngToVec3(v.lat,v.lng,1.005));group.add(dot);}
+ const cityPts=filteredVisits().filter(v=>v.lat!=null).map(v=>latLngToVec3(v.lat,v.lng,1.012));
+ if(cityPts.length){const dc=document.createElement('canvas');dc.width=dc.height=64;const dx2=dc.getContext('2d');dx2.fillStyle='#fff';dx2.beginPath();dx2.arc(32,32,28,0,7);dx2.fill();
+  const dots=new THREE.Points(new THREE.BufferGeometry().setFromPoints(cityPts),new THREE.PointsMaterial({color:th.city,size:.022,sizeAttenuation:true,transparent:true,opacity:.95,depthTest:true,map:new THREE.CanvasTexture(dc),alphaTest:.1}));group.add(dots);}
  let rotY=(-90-121)*Math.PI/180,rotX=23.7*Math.PI/180,targetRotY=null,targetRotX=null,dragging=false,lastInteract=0,px0=0,py0=0,pinch0=0,raf=0,alive=true;
  const el=renderer.domElement;const pointers=new Map();
  el.addEventListener('pointerdown',e=>{e.preventDefault();pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});try{el.setPointerCapture(e.pointerId);}catch(_){} dragging=pointers.size===1;px0=e.clientX;py0=e.clientY;pinch0=0;lastInteract=Date.now();});
  el.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;e.preventDefault();pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(pointers.size===2){const[a,b]=[...pointers.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch0>0&&d>0)targetDist=Math.max(1.6,Math.min(4.2,targetDist*pinch0/d));pinch0=d;dragging=false;lastInteract=Date.now();return;}
+  if(pointers.size===2){const[a,b]=[...pointers.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch0>0&&d>0)targetDist=Math.max(1.35,Math.min(4.6,targetDist*pinch0/d));pinch0=d;dragging=false;lastInteract=Date.now();return;}
   if(!dragging)return;const dx=e.clientX-px0,dy=e.clientY-py0;if(Math.abs(dx)>80||Math.abs(dy)>80){px0=e.clientX;py0=e.clientY;return;}rotY+=dx*.0025;rotX=Math.max(-1.2,Math.min(1.2,rotX+dy*.0025));px0=e.clientX;py0=e.clientY;lastInteract=Date.now();targetRotY=null;});
  const endPointer=e=>{pointers.delete(e.pointerId);pinch0=0;dragging=false;if(pointers.size===1){const[a]=[...pointers.values()];px0=a.x;py0=a.y;dragging=true;}lastInteract=Date.now();};
  el.addEventListener('pointerup',endPointer);el.addEventListener('pointercancel',endPointer);
- el.addEventListener('wheel',e=>{e.preventDefault();targetDist=Math.max(1.6,Math.min(4.2,targetDist*(e.deltaY>0?1.1:.9)));lastInteract=Date.now();},{passive:false});
+ el.addEventListener('dblclick',e=>{e.preventDefault();targetDist=Math.max(1.35,Math.min(4.6,targetDist*.72));lastInteract=Date.now();});
+ el.addEventListener('wheel',e=>{e.preventDefault();targetDist=Math.max(1.35,Math.min(4.6,targetDist*(e.deltaY>0?1.1:.9)));lastInteract=Date.now();},{passive:false});
  function tick(){if(!alive)return;raf=requestAnimationFrame(tick);
   if(targetRotY!=null){let diff=targetRotY-rotY;diff=Math.atan2(Math.sin(diff),Math.cos(diff));rotY+=diff*.06;rotX+=(targetRotX-rotX)*.06;if(Math.abs(diff)<.002)targetRotY=null;}
   else if(!dragging&&Date.now()-lastInteract>5000&&targetDist>2.4){rotY+=.0011*(settings().globeSpeed||1);}
@@ -289,8 +293,9 @@ async function initGlobe(){const wrap=$('#globe-wrap');if(!wrap||typeof THREE===
  tick();
  globe={dispose(){alive=false;cancelAnimationFrame(raf);renderer.dispose();el.remove();},
   focus(lat,lng,dist){targetRotY=(-90-lng)*Math.PI/180;targetRotX=Math.max(-1.1,Math.min(1.1,lat*Math.PI/180));if(dist)targetDist=dist;lastInteract=Date.now();},
-  zoom(f){targetDist=Math.max(1.6,Math.min(4.2,targetDist*f));lastInteract=Date.now();},
-  reset(){this.focus(23.7,121,3.1);}};}
+  zoom(f){targetDist=Math.max(1.35,Math.min(4.6,targetDist*f));lastInteract=Date.now();},
+  setSelected(name){selectedCountry=name;globeTexture().then(tex=>{if(sphere.material.map)sphere.material.map.dispose();sphere.material.map=tex;sphere.material.needsUpdate=true;});},
+  reset(){this.setSelected(null);this.focus(23.7,121,3.25);}};}
 
 function renderFootprint(){const vs=filteredVisits();const countries={};for(const v of vs){(countries[v.countryName]=countries[v.countryName]||{count:0,cities:new Set()});countries[v.countryName].count++;if(v.cityName)countries[v.countryName].cities.add(v.cityName);}
  const cityCount=new Set(vs.map(v=>v.countryName+'/'+v.cityName)).size;const totalDays=state.trips.reduce((s,t)=>s+tripDays(t),0);
@@ -298,13 +303,14 @@ function renderFootprint(){const vs=filteredVisits();const countries={};for(cons
  <div class="big-stats"><span><b>${Object.keys(countries).length}</b> ${t('countriesUnit')}</span><span><b>${cityCount}</b> ${t('citiesUnit')}</span><span><b>${state.trips.length}</b> ${t('tripsUnit')}</span><span><b>${totalDays}</b> ${t('daysUnit')}</span></div>
  <div class="row" style="margin-bottom:10px"><button class="chip ${yearFilter==='all'?'active':''}" data-year="all">${t('allYears')}</button>${years().map(y=>`<button class="chip ${yearFilter===y?'active':''}" data-year="${y}">${y}</button>`).join('')}</div>
  <div id="globe-wrap"><div class="globe-tools"><button id="g-in" aria-label="${t('zoomIn')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M11 8v6M8 11h6"/></svg></button><button id="g-out" aria-label="${t('zoomOut')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M8 11h6"/></svg></button><button id="g-reset" aria-label="${t('resetGlobe')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button></div></div>
+ <p class="globe-credit">${t('globeCredit')}</p>
  <div class="row" style="justify-content:center;margin:8px 0 16px">${[['regionAsia',30,100],['regionEurope',50,15],['regionNorthAmerica',45,-100],['regionSouthAmerica',-15,-60],['regionAfrica',5,20],['regionOceania',-25,140]].map(r=>`<button class="chip" data-region="${r[1]},${r[2]}">${t(r[0])}</button>`).join('')}</div>
  ${state.trips.length===0?`<div class="card empty"><h3>${t('emptyTitle')}</h3><p>${t('emptySteps')}</p><div class="row" style="justify-content:center"><button class="btn primary" onclick="go('pending')">${t('uploadFirst')}</button><button class="btn" onclick="go('trips')">${t('addFirstTrip')}</button></div></div>`:''}
  <h3>${t('visitedCountries')}</h3>
  ${Object.entries(countries).map(([name,c])=>`<button class="country-row" data-country="${esc(name)}"><span>${esc(countryDisplay(name))}<span class="muted">　${[...c.cities].map(esc).join(lang()==='en'?', ':'、')}</span></span><span class="muted">${c.count} ${t('timesUnit')}</span></button>`).join('')||`<p class="muted">${t('noRecords')}</p>`}`;
  $$('#app [data-year]').forEach(b=>b.onclick=()=>{yearFilter=b.dataset.year;render();});
- $$('#app [data-region]').forEach(b=>b.onclick=()=>{const[la,ln]=b.dataset.region.split(',').map(Number);globe&&globe.focus(la,ln,2.7);});
- $$('#app [data-country]').forEach(b=>b.onclick=()=>{const v=vs.find(x=>x.countryName===b.dataset.country);if(v&&v.lat!=null&&globe)globe.focus(v.lat,v.lng,2.0);});
+ $$('#app [data-region]').forEach(b=>b.onclick=()=>{const[la,ln]=b.dataset.region.split(',').map(Number);if(globe){globe.setSelected(null);globe.focus(la,ln,2.7);}});
+ $$('#app [data-country]').forEach(b=>b.onclick=()=>{const v=vs.find(x=>x.countryName===b.dataset.country);if(v&&v.lat!=null&&globe){globe.setSelected(b.dataset.country);globe.focus(v.lat,v.lng,2.0);}});
  $('#g-in').onclick=()=>globe&&globe.zoom(.8);$('#g-out').onclick=()=>globe&&globe.zoom(1.25);$('#g-reset').onclick=()=>globe&&globe.reset();
  initGlobe();if(pendingGlobeFocus&&globe){globe.focus(pendingGlobeFocus.lat,pendingGlobeFocus.lng,2.0);pendingGlobeFocus=null;}}
 
@@ -315,7 +321,7 @@ function renderTrips(){const view=settings().tripView||'yearCards';let list=[...
  let body='';
  if(view==='timeline')body=list.map(t=>`<button class="country-row" data-trip="${t.id}"><span>${esc(t.title)}<span class="muted">　${t.startDate||t('dateTbd')}</span></span><span class="muted">${(t.destinations||[]).map(d=>esc(d.cityName||countryDisplay(d.countryName))).join(lang()==='en'?', ':'、')}</span></button>`).join('');
  else if(view==='byCountry'){const g={};for(const t of list)for(const d of t.destinations||[])(g[d.countryName]=g[d.countryName]||[]).push(t);body=Object.entries(g).map(([c,ts])=>`<h3>${esc(countryDisplay(c))}</h3><div class="grid">${[...new Set(ts)].map(tripCard).join('')}</div>`).join('');}
- else if(view==='yearCards'){const g={};for(const t of list)(g[(t.startDate||t('dateTbd')).slice(0,4)]=g[(t.startDate||t('dateTbd')).slice(0,4)]||[]).push(t);body=Object.entries(g).sort().reverse().map(([y,ts])=>`<h3>${y}</h3><div class="grid">${ts.map(tripCard).join('')}</div>`).join('');}
+ else if(view==='yearCards'){const g={},undated=t('dateTbd');for(const t of list)(g[(t.startDate||undated).slice(0,4)]=g[(t.startDate||undated).slice(0,4)]||[]).push(t);body=Object.entries(g).sort().reverse().map(([y,ts])=>`<h3>${y}</h3><div class="grid">${ts.map(tripCard).join('')}</div>`).join('');}
  else body=`<div class="grid">${list.map(tripCard).join('')}</div>`;
  $('#app').innerHTML=`<div class="row" style="margin-bottom:12px">${[['yearCards','viewYearCards'],['timeline','viewTimeline'],['byCountry','viewByCountry'],['coverWall','viewCoverWall']].map(v=>`<button class="chip ${view===v[0]?'active':''}" data-view="${v[0]}">${t(v[1])}</button>`).join('')}<button class="btn primary" id="add-trip">${t('addTrip')}</button></div>
  ${list.length?body:`<div class="card empty">${t('noTrips')}</div>`}`;
